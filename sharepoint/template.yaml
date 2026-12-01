@@ -1,0 +1,26 @@
+id: sharepoint
+name: SharePoint files (Microsoft Graph)
+description: Downloads ZIP files from a SharePoint document library, unpacks them and appends the CSV files inside to one file.
+kind: solution
+minVersion: v0.1.0-alpha.13
+files:
+  - path: connections/{name}.yaml
+  - path: workflows/{name}.workflow.yaml
+  - path: workflows/{name}-file.workflow.yaml
+  - path: pipelines/{name}.pipeline.yaml
+variables:
+  - name: GRAPH_URL
+    description: Base address of Microsoft Graph
+    default: https://graph.microsoft.com/v1.0/
+  - name: GRAPH_TENANT
+    description: Tenant of Microsoft Entra, e.g. contoso.onmicrosoft.com
+    default: contoso.onmicrosoft.com
+  - name: GRAPH_TOKEN_URL
+    description: Address for the OAuth2 token of the tenant
+    default: https://login.microsoftonline.com/${GRAPH_TENANT}/oauth2/v2.0/token
+  - name: GRAPH_CLIENT_ID
+    description: Application (client) ID of the application registered in Microsoft Entra
+    default: 00000000-0000-0000-0000-000000000000
+  - name: SHAREPOINT_SITE
+    description: "Site as host:/path:, e.g. contoso.sharepoint.com:/sites/Finance:"
+    default: "contoso.sharepoint.com:/sites/Finance:"

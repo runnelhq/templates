@@ -1,0 +1,39 @@
+# Receives the items of the API from the workflow (records), keeps and renames the
+# fields for the sheet, reads the time as a date and writes the workbook out/{name}.xlsx.
+# The header is bold and frozen; the sheet is replaced on every run.
+kind: Pipeline
+apiVersion: runnel/v1
+name: "{name}"
+transforms:
+  - id: items
+    type: core.from-result
+  - id: fields
+    type: core.select-fields
+    with:
+      fields:
+        - { name: tag_name, as: Tag }
+        - { name: name, as: Name }
+        - { name: published_at, as: Published }
+        - { name: prerelease, as: Prerelease }
+        - { name: html_url, as: Link }
+  - id: types
+    type: core.convert
+    with:
+      fields:
+        - { name: Published, type: datetime }
+        - { name: Prerelease, type: bool }
+  - id: write
+    type: excel.output
+    with:
+      path: out/{name}.xlsx
+      sheet: Items
+      fields:
+        - { name: Tag }
+        - { name: Name }
+        - { name: Published, format: dd.MM.yyyy HH:mm }
+        - { name: Prerelease }
+        - { name: Link }
+links:
+  - { from: items, to: fields }
+  - { from: fields, to: types }
+  - { from: types, to: write }

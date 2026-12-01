@@ -1,0 +1,22 @@
+# Stripe sends Stripe-Signature: t=<unix seconds>,v1=<hex>[,v1=…]. It signs
+# "<t>.<body>" with HMAC-SHA256 and the signing secret of the endpoint. Requests older
+# than maxAge (default 5m) are refused, like those without a valid signature: 401.
+# Created switched off: set enabled: true once the secret is set.
+kind: Trigger
+apiVersion: runnel/v1
+name: "{name}"
+description: Payment events from Stripe, only with a valid and recent signature
+type: http
+enabled: false
+target: workflows/{name}.workflow.yaml
+with:
+  method: POST
+  path: /hooks/{name}
+  auth:
+    hmac:
+      secret: ${secret:STRIPE_WEBHOOK_SECRET}
+      header: Stripe-Signature
+      key: v1
+      payload: "{timestamp}.{body}"
+      timestamp:
+        key: t

@@ -1,0 +1,30 @@
+# Exports two tables. Each output writes to out/{name}/<its id>.csv: the path is the same
+# in both, {{ transform.id }} gives the id of the output step. For another table copy a
+# pair of steps and give the output the name of the file as id.
+kind: Pipeline
+apiVersion: runnel/v1
+name: "{name}"
+transforms:
+  - id: read-customers
+    type: db.table-input
+    with:
+      connection: "{name}"
+      sql: SELECT id, name, city FROM customers ORDER BY id
+  - id: customers
+    type: csv.output
+    with:
+      path: "out/{name}/{{ transform.id }}.csv"
+      delimiter: ";"
+  - id: read-orders
+    type: db.table-input
+    with:
+      connection: "{name}"
+      sql: SELECT id, customer, amount, day FROM orders ORDER BY id
+  - id: orders
+    type: csv.output
+    with:
+      path: "out/{name}/{{ transform.id }}.csv"
+      delimiter: ";"
+links:
+  - { from: read-customers, to: customers }
+  - { from: read-orders, to: orders }

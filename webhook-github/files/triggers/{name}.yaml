@@ -1,0 +1,18 @@
+# GitHub signs the raw body with HMAC-SHA256 and the secret of the webhook and sends
+# X-Hub-Signature-256: sha256=<hex>. Without a valid signature the answer is 401.
+# Created switched off: set enabled: true once the secret is set.
+kind: Trigger
+apiVersion: runnel/v1
+name: "{name}"
+description: Push events from GitHub, only with a valid signature
+type: http
+enabled: false
+target: workflows/{name}.workflow.yaml
+with:
+  method: POST
+  path: /hooks/{name}
+  auth:
+    hmac:
+      secret: ${secret:GITHUB_WEBHOOK_SECRET}
+      header: X-Hub-Signature-256
+      prefix: "sha256="

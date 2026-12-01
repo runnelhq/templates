@@ -1,0 +1,8 @@
+id: mail-attachment
+name: Mail with attachment
+description: Sends a file as an attachment through a mail server (SMTP) and stops with an error if the file is missing or the mail fails.
+kind: solution
+minVersion: v0.1.0-alpha.13
+files:
+  - path: connections/{name}.yaml
+  - path: workflows/{name}.workflow.yaml

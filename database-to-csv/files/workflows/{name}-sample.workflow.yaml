@@ -1,0 +1,34 @@
+# Creates the tables customers and orders with a few rows to try the export; running it
+# again changes nothing. Not needed with a database of your own.
+#   runnel run workflows/{name}-sample.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+name: "{name}-sample"
+actions:
+  - id: start
+    type: core.start
+  - id: customers
+    type: db.execute
+    with:
+      connection: "{name}"
+      sql: CREATE TABLE IF NOT EXISTS customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT)
+  - id: orders
+    type: db.execute
+    with:
+      connection: "{name}"
+      sql: CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY, customer INTEGER NOT NULL, amount NUMERIC, day DATE)
+  - id: customer-rows
+    type: db.execute
+    with:
+      connection: "{name}"
+      sql: INSERT OR IGNORE INTO customers (id, name, city) VALUES (1, 'Müller GmbH', 'Köln'), (2, 'Huber KG', 'Wien'), (3, 'Weber AG', 'Zürich')
+  - id: order-rows
+    type: db.execute
+    with:
+      connection: "{name}"
+      sql: INSERT OR IGNORE INTO orders (id, customer, amount, day) VALUES (101, 1, 1250.00, '2026-11-02'), (102, 2, 980.50, '2026-11-03'), (103, 1, 49.90, '2026-11-05')
+links:
+  - { from: start, to: customers }
+  - { from: customers, to: orders }
+  - { from: orders, to: customer-rows }
+  - { from: customer-rows, to: order-rows }

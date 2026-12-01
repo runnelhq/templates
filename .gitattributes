@@ -1,0 +1,3 @@
+# All files with LF, also in Windows checkouts: the SHA-256 in index.json is computed
+# over the files as they are committed and served.
+* text=auto eol=lf

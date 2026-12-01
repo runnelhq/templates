@@ -1,0 +1,40 @@
+# Reads the CSV file INPUT (separated by ";", values as text), converts the numbers and
+# dates and writes each row into the table customers: a row with the same id is
+# updated, otherwise inserted. A row whose values cannot be converted goes over the
+# error link to out/{name}-rejected.csv instead of stopping the pipeline.
+kind: Pipeline
+apiVersion: runnel/v1
+name: "{name}"
+parameters:
+  - name: INPUT
+    description: CSV file to import, relative to the project
+    default: data/{name}.csv
+transforms:
+  - id: read
+    type: csv.input
+    with:
+      path: ${INPUT}
+      delimiter: ";"
+  - id: convert
+    type: core.convert
+    with:
+      fields:
+        - { name: id, type: int }
+        - { name: revenue, type: decimal, format: "#.##0,00" }
+        - { name: since, type: date, format: dd.MM.yyyy }
+  - id: write
+    type: db.upsert
+    with:
+      connection: "{name}"
+      table: customers
+      keys: [id]
+      fields: [id, name, email, revenue, since]
+  - id: rejected
+    type: csv.output
+    with:
+      path: out/{name}-rejected.csv
+      delimiter: ";"
+links:
+  - { from: read, to: convert }
+  - { from: convert, to: write }
+  - { from: convert, to: rejected, type: error }

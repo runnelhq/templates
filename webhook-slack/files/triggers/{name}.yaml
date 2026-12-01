@@ -1,0 +1,25 @@
+# Slack signs "v0:<timestamp>:<body>" with HMAC-SHA256 and the signing secret of the app
+# and sends X-Slack-Signature: v0=<hex> and X-Slack-Request-Timestamp. Requests older than
+# maxAge (default 5m) are refused, like those without a valid signature: 401.
+# response: run, because Slack expects the challenge back when the URL is set up.
+# Created switched off: set enabled: true once the secret is set.
+kind: Trigger
+apiVersion: runnel/v1
+name: "{name}"
+description: Events of a Slack app, only with a valid and recent signature
+type: http
+enabled: false
+target: workflows/{name}.workflow.yaml
+with:
+  method: POST
+  path: /hooks/{name}
+  response: run
+  timeout: 3s                      # Slack waits 3 seconds for the answer
+  auth:
+    hmac:
+      secret: ${secret:SLACK_SIGNING_SECRET}
+      header: X-Slack-Signature
+      prefix: "v0="
+      payload: "v0:{timestamp}:{body}"
+      timestamp:
+        header: X-Slack-Request-Timestamp

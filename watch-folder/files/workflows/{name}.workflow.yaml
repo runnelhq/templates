@@ -1,0 +1,66 @@
+# Processes one file: the pipeline reads it and appends its rows to out/{name}.csv.
+# Afterwards the file is moved to inbox/{name}/done, or to inbox/{name}/error if
+# processing failed; then the run fails, so the error shows in the run history.
+# Started by triggers/{name}.yaml; on its own:
+#   runnel run --param FILE=inbox/{name}/orders.csv workflows/{name}.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+name: "{name}"
+parameters:
+  - name: FILE
+    description: Path of the new file
+    required: true
+outputs:
+  - name: ROWS
+    type: int
+    value: "{{ results.process.output.transforms.write.written }}"
+actions:
+  - id: start
+    type: core.start
+  - id: done-folder
+    type: file.mkdir
+    with:
+      path: inbox/{name}/done
+  - id: error-folder
+    type: file.mkdir
+    with:
+      path: inbox/{name}/error
+  - id: out
+    type: file.mkdir
+    with:
+      path: out
+  - id: process
+    type: core.run-pipeline
+    with:
+      pipeline: pipelines/{name}.pipeline.yaml
+      params:
+        FILE: ${FILE}
+  - id: done
+    type: file.move
+    with:
+      source: ${FILE}
+      target: inbox/{name}/done/
+      ifExists: replace
+  - id: report
+    type: core.log
+    with:
+      message: "${FILE}: {{ results.process.output.transforms.write.written }} rows, moved to inbox/{name}/done"
+  - id: failed
+    type: file.move
+    with:
+      source: ${FILE}
+      target: inbox/{name}/error/
+      ifExists: replace
+  - id: abort
+    type: core.abort
+    with:
+      message: "${FILE} could not be processed and was moved to inbox/{name}/error: {{ results.process.error }}"
+links:
+  - { from: start, to: done-folder }
+  - { from: done-folder, to: error-folder }
+  - { from: error-folder, to: out }
+  - { from: out, to: process }
+  - { from: process, to: done }
+  - { from: done, to: report }
+  - { from: process, to: failed, when: failure }
+  - { from: failed, to: abort, when: always }

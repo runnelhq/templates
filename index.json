@@ -1,0 +1,519 @@
+{
+  "format": 1,
+  "templates": [
+    {
+      "id": "api-to-excel",
+      "name": "API to Excel",
+      "description": "Reads all pages of a JSON API with http.request and writes the items to a sheet of an Excel workbook.",
+      "kind": "solution",
+      "minVersion": "v0.1.0-alpha.13",
+      "files": [
+        {
+          "path": "template.yaml",
+          "size": 317,
+          "sha256": "9a8deb1b8ad47e6164932f01052a08ca07ad1503238f6d98e4e3bfc0ff044ee1"
+        },
+        {
+          "path": "recipe.md",
+          "size": 4918,
+          "sha256": "017b7210ea94913765137b2b763097b8b25bc3e7d6b8d82ac0778c6e659ebada"
+        },
+        {
+          "path": "files/connections/{name}.yaml",
+          "size": 355,
+          "sha256": "64072dcdecd20c66f2b328ab508247dea800c9c84c9d844e42a6d4de78a8d287"
+        },
+        {
+          "path": "files/pipelines/{name}.pipeline.yaml",
+          "size": 1143,
+          "sha256": "df05c67cfeb37d86344a819291a7a3b15d31a51db954c4dae288704ec6693810"
+        },
+        {
+          "path": "files/workflows/{name}.workflow.yaml",
+          "size": 1295,
+          "sha256": "5c293b50e1a4e99f1430b435059ae40c22a57a901208062375b6497818d4720e"
+        }
+      ]
+    },
+    {
+      "id": "csv-to-database",
+      "name": "CSV to database",
+      "description": "Reads a CSV file, converts numbers and dates and inserts or updates the rows in a database table by their key.",
+      "kind": "solution",
+      "minVersion": "v0.1.0-alpha.13",
+      "files": [
+        {
+          "path": "template.yaml",
+          "size": 332,
+          "sha256": "8742e5f773f2372b8f9a68248e261aec790a7ef8ab87d00c2fd9f663c7e730dc"
+        },
+        {
+          "path": "recipe.md",
+          "size": 5417,
+          "sha256": "c27f72af2e9bc6d3219efeeb51f546b5056fba0193dd012dc6c47281c9fb7728"
+        },
+        {
+          "path": "files/connections/{name}.yaml",
+          "size": 302,
+          "sha256": "d7ca55c28531cfc5ad0200b2ed628e6569623c351b16ce72218f688287d81038"
+        },
+        {
+          "path": "files/pipelines/{name}.pipeline.yaml",
+          "size": 1196,
+          "sha256": "6453c9dcdc3d37c5813bbd5529447fb085a90ef6b66be69425e2865feed0ed50"
+        },
+        {
+          "path": "files/workflows/{name}.workflow.yaml",
+          "size": 1415,
+          "sha256": "40f40359083b02a3cc36e6ce975c98fdbb7aa58f0317551d55c2f119cdaf2b5b"
+        }
+      ]
+    },
+    {
+      "id": "database-to-csv",
+      "name": "Database to CSV",
+      "description": "Exports database tables to CSV files named after their output step with {{ transform.id }}.",
+      "kind": "solution",
+      "minVersion": "v0.1.0-alpha.17",
+      "files": [
+        {
+          "path": "template.yaml",
+          "size": 361,
+          "sha256": "461a8e1704294762eabbe66b290aedb7959aa1eabc86ba814652bcb316894558"
+        },
+        {
+          "path": "recipe.md",
+          "size": 5671,
+          "sha256": "640843edb3973620f553c8c21a3c83af833af4500e47e118c2bd7decbb7a6747"
+        },
+        {
+          "path": "files/connections/{name}.yaml",
+          "size": 303,
+          "sha256": "ac59ae5f96c8e470eef041451667f2b1d864d3aad932631b0552463d53a24f18"
+        },
+        {
+          "path": "files/pipelines/{name}.pipeline.yaml",
+          "size": 923,
+          "sha256": "b2b152dc64970af1a5ca588dd92fa1690cb7fc4201462cc7224ad10c2a94aa5c"
+        },
+        {
+          "path": "files/workflows/{name}-sample.workflow.yaml",
+          "size": 1323,
+          "sha256": "184a397341b18f7459ec6037f20e9ad7a090b857f6fdde50eac4f77ab27e0e75"
+        },
+        {
+          "path": "files/workflows/{name}.workflow.yaml",
+          "size": 916,
+          "sha256": "bfab1f322c887f9d4ebb751af8249ab7e358f85b3490dfc38cb48ccdf7c4b1cf"
+        }
+      ]
+    },
+    {
+      "id": "error-handling",
+      "name": "Error handling",
+      "description": "A workflow that cleans up on a failure link and reports failed runs through an error workflow (settings.onError).",
+      "kind": "solution",
+      "minVersion": "v0.1.0-alpha.13",
+      "files": [
+        {
+          "path": "template.yaml",
+          "size": 308,
+          "sha256": "0ac9d1ca2fc0629ace0e21ee219e977f34871c19dae716b4f4545060232cd746"
+        },
+        {
+          "path": "recipe.md",
+          "size": 4615,
+          "sha256": "24926609807899dbffd830548bb02587696243e0876e9ba36717ec93934fdc3c"
+        },
+        {
+          "path": "files/workflows/{name}-on-error.workflow.yaml",
+          "size": 1183,
+          "sha256": "6ad29d7f0b2000becc5833dc8ceac48efaca4cd6fd04390786448a66169a4a5f"
+        },
+        {
+          "path": "files/workflows/{name}.workflow.yaml",
+          "size": 1336,
+          "sha256": "a3f292314a8ff736a2947ce0f976cb4f9d2e31c84d8038c3d1cd41f6fdad18de"
+        }
+      ]
+    },
+    {
+      "id": "github",
+      "name": "GitHub issues",
+      "description": "Reads all open issues of a GitHub repository page by page and creates new issues, e.g. when an import fails.",
+      "kind": "solution",
+      "minVersion": "v0.1.0-alpha.13",
+      "files": [
+        {
+          "path": "template.yaml",
+          "size": 519,
+          "sha256": "0b5c58ba6338fb70ac14516ab76f8b7d8777f9ff479c22e015ef9d6fd2f8bdcf"
+        },
+        {
+          "path": "recipe.md",
+          "size": 4104,
+          "sha256": "107a78c199016f145550f6227dcaa383f25e01216aa03d93f3fd7c20b2e00f0e"
+        },
+        {
+          "path": "files/connections/{name}.yaml",
+          "size": 275,
+          "sha256": "feda997f7465c6d032c84c68ac8876628bf0231cdf2384977b3eda589075fe10"
+        },
+        {
+          "path": "files/workflows/{name}-create-issue.workflow.yaml",
+          "size": 848,
+          "sha256": "8249e7e4aac8662d2af1e312a212bc63d25fff62fefa64bd78a762970d091b16"
+        },
+        {
+          "path": "files/workflows/{name}-open-issues.workflow.yaml",
+          "size": 982,
+          "sha256": "13da12fd5f67fc4bd7bd2ec19d9d473e1fe6716bdb58b40e5626b1c47f09cb53"
+        }
+      ]
+    },
+    {
+      "id": "hubspot",
+      "name": "HubSpot contacts",
+      "description": "Reads all contacts from the HubSpot CRM with its cursor and creates new contacts.",
+      "kind": "solution",
+      "minVersion": "v0.1.0-alpha.13",
+      "files": [
+        {
+          "path": "template.yaml",
+          "size": 439,
+          "sha256": "cf25bef5cd5f938c54449f928566e9b658d51a6d2bb8c351cacc21c7ec9b068c"
+        },
+        {
+          "path": "recipe.md",
+          "size": 3872,
+          "sha256": "4791fb46aa7c6640a11233e3ff185d05922a92049a98281b7473462801ca1d45"
+        },
+        {
+          "path": "files/connections/{name}.yaml",
+          "size": 199,
+          "sha256": "c2246285761519f92b960c7d0b654a816506bece8ea71640bd6c24e1bd81f71d"
+        },
+        {
+          "path": "files/workflows/{name}-contacts.workflow.yaml",
+          "size": 923,
+          "sha256": "3302037f61cbce75b6f68e692af35ad90e26b4cf50ac123e745ab4cbce450df3"
+        },
+        {
+          "path": "files/workflows/{name}-create-contact.workflow.yaml",
+          "size": 784,
+          "sha256": "dd0b371c8882bd02d1e2bfd4d80a2575294674b5260665541b68bb49428af0f7"
+        }
+      ]
+    },
+    {
+      "id": "lexware",
+      "name": "Lexware Office contacts",
+      "description": "Reads all contacts from Lexware Office page by page and waits when the API's rate limit is reached.",
+      "kind": "solution",
+      "minVersion": "v0.1.0-alpha.13",
+      "files": [
+        {
+          "path": "template.yaml",
+          "size": 425,
+          "sha256": "8fb47dee9ea0866cbc7a37fb7af5e5dc3ce642a2247fc0d558449e3a193deed1"
+        },
+        {
+          "path": "recipe.md",
+          "size": 2859,
+          "sha256": "c6129328117c13ddb94cbf82ded9dd12f058903e747ca2b4dc439fdf90c43faf"
+        },
+        {
+          "path": "files/connections/{name}.yaml",
+          "size": 242,
+          "sha256": "20f2ddbc12ef8f56eb93204078ee1369a800a83dc9486e945887760c0d4b59c3"
+        },
+        {
+          "path": "files/workflows/{name}-contacts.workflow.yaml",
+          "size": 1013,
+          "sha256": "793673432938fc15fce7a0e577b3a3530482ee0bc072dcf4374538966a3c2d65"
+        }
+      ]
+    },
+    {
+      "id": "mail-attachment",
+      "name": "Mail with attachment",
+      "description": "Sends a file as an attachment through a mail server (SMTP) and stops with an error if the file is missing or the mail fails.",
+      "kind": "solution",
+      "minVersion": "v0.1.0-alpha.13",
+      "files": [
+        {
+          "path": "template.yaml",
+          "size": 310,
+          "sha256": "b0ee0019a0fbda051f4c22cdffcb5788c9c2b33d1c411c7573e4bc52727b0d66"
+        },
+        {
+          "path": "recipe.md",
+          "size": 4218,
+          "sha256": "b9dbf197dc55385e241ad80dc8dbf7213186dedec44c6946c14b1ca7c7a92190"
+        },
+        {
+          "path": "files/connections/{name}.yaml",
+          "size": 572,
+          "sha256": "ca069559cdddefa3411007a5ca7c5bef0f7488d1fc68ac9dd220dfe81bb7835f"
+        },
+        {
+          "path": "files/workflows/{name}.workflow.yaml",
+          "size": 1689,
+          "sha256": "ae227e4d8c0bc79c548a99f953a3a87d7b24381e4fefc83f658066826ff5242d"
+        }
+      ]
+    },
+    {
+      "id": "open-meteo",
+      "name": "Weather (Open-Meteo)",
+      "description": "Reads the current temperature and wind speed for a place from Open-Meteo, without sign-in.",
+      "kind": "solution",
+      "minVersion": "v0.1.0-alpha.13",
+      "files": [
+        {
+          "path": "template.yaml",
+          "size": 403,
+          "sha256": "0d3f7fbacb507debe9c9e9fe3fcf2defe93fc674119ca9914996185ef70a1344"
+        },
+        {
+          "path": "recipe.md",
+          "size": 2692,
+          "sha256": "81c2fdf745f8661b246432bf94e7470954f5633c4659228e3b2b8cce901742ea"
+        },
+        {
+          "path": "files/connections/{name}.yaml",
+          "size": 181,
+          "sha256": "ecdb7766c091029f8ccf3b4fb085c65dd1512a304b7e4dcf1b0a94ffac5ecbb6"
+        },
+        {
+          "path": "files/workflows/{name}.workflow.yaml",
+          "size": 1160,
+          "sha256": "93cb8098e927e0a1b732f43221f097c81d83c149b2b700e000d98135e72df5f9"
+        }
+      ]
+    },
+    {
+      "id": "sharepoint",
+      "name": "SharePoint files (Microsoft Graph)",
+      "description": "Downloads ZIP files from a SharePoint document library, unpacks them and appends the CSV files inside to one file.",
+      "kind": "solution",
+      "minVersion": "v0.1.0-alpha.13",
+      "files": [
+        {
+          "path": "template.yaml",
+          "size": 1153,
+          "sha256": "06b12b258ebdfe923cb835f0610df97a50f304bbce4a6e06719fefd3110f4026"
+        },
+        {
+          "path": "recipe.md",
+          "size": 6817,
+          "sha256": "4839fefd16a5ee427059c1bc12daa87ce18511b3ef1c86c6a452669bfb5c9cec"
+        },
+        {
+          "path": "files/connections/{name}.yaml",
+          "size": 476,
+          "sha256": "d8e86b0099d3f89b8d8d50021f599349885c8677398ac0f56efefe7d5de90c1e"
+        },
+        {
+          "path": "files/pipelines/{name}.pipeline.yaml",
+          "size": 597,
+          "sha256": "435a993e4c83c94310400500e19ffc88765adbd8a2471634214efa7aa0b68145"
+        },
+        {
+          "path": "files/workflows/{name}-file.workflow.yaml",
+          "size": 1370,
+          "sha256": "2c660a4091d236948c3b8b48357303390d2d76af7b3bfa3b458fd10cb4f09295"
+        },
+        {
+          "path": "files/workflows/{name}.workflow.yaml",
+          "size": 1407,
+          "sha256": "e5772d803de22c6a6c6ba39c579b1f5eeffcce44006980623cbc3aac177c523c"
+        }
+      ]
+    },
+    {
+      "id": "teams",
+      "name": "Microsoft Teams",
+      "description": "Posts a message as a card to a Teams channel through a workflow webhook; other workflows call it, e.g. on failure.",
+      "kind": "solution",
+      "minVersion": "v0.1.0-alpha.9",
+      "files": [
+        {
+          "path": "template.yaml",
+          "size": 599,
+          "sha256": "4f24f7e6162c80f16ad3e3a052171e34cadbdcf2ec4618835a09b0cdfedb4302"
+        },
+        {
+          "path": "recipe.md",
+          "size": 4558,
+          "sha256": "dbdb87b6d5869a11d549c227a9dfb2e0a4637e9bd74839099471e4ef92f3a4cf"
+        },
+        {
+          "path": "files/connections/{name}.yaml",
+          "size": 298,
+          "sha256": "643a570d01c3d10abd632ce1ccec6f1a7e4339e96a48db85f27bc6bd6bce19ac"
+        },
+        {
+          "path": "files/workflows/{name}-on-failure.workflow.yaml",
+          "size": 734,
+          "sha256": "b86e6a7c1d6af466b85def840a1f15d8a069e100c8d0c2a7d315c4a919a9d909"
+        },
+        {
+          "path": "files/workflows/{name}.workflow.yaml",
+          "size": 1138,
+          "sha256": "ad6002291c0c8499550192129cdfe027b5055ac0da8c57518e77fbefd6277c7f"
+        }
+      ]
+    },
+    {
+      "id": "watch-folder",
+      "name": "Watch a folder",
+      "description": "Processes each new CSV file in a folder as soon as it arrives and moves it to done/, or to error/ if it fails.",
+      "kind": "solution",
+      "minVersion": "v0.1.0-alpha.13",
+      "files": [
+        {
+          "path": "template.yaml",
+          "size": 325,
+          "sha256": "8f7e39f356b1b8260dc54c0302965fc8a688e7f620112c4afc0c30beb1578d34"
+        },
+        {
+          "path": "recipe.md",
+          "size": 5601,
+          "sha256": "fb3b6cd8c89e5934898570581f3f23b7d170c5af15a1403683f4a444d513be71"
+        },
+        {
+          "path": "files/pipelines/{name}.pipeline.yaml",
+          "size": 715,
+          "sha256": "dea55b74bc84df9cf6cc9ff18d5104bb9faf3aa85e3b035ac1673ecec00192e6"
+        },
+        {
+          "path": "files/triggers/{name}.yaml",
+          "size": 727,
+          "sha256": "d3a0c4a6dbf857fef5384129ee43344d90f9a35bd6e597d792ec541a1ece1a2d"
+        },
+        {
+          "path": "files/workflows/{name}.workflow.yaml",
+          "size": 1895,
+          "sha256": "4aa1446f0abb904116e7bb61a322d9c9cc412968bd84be2ea12d8a89cba7a90b"
+        }
+      ]
+    },
+    {
+      "id": "webhook-github",
+      "name": "Webhook: GitHub",
+      "description": "Receives push events from GitHub, only with a valid signature (HMAC-SHA256), and logs them.",
+      "kind": "solution",
+      "minVersion": "v0.1.0-alpha.16",
+      "files": [
+        {
+          "path": "template.yaml",
+          "size": 270,
+          "sha256": "3a2921659c293eed17b7c2241855936ee7ec2c2b11a1208002513d0cb68948ef"
+        },
+        {
+          "path": "recipe.md",
+          "size": 4152,
+          "sha256": "f02d84badb6002c96f5e4fc4301bfed713b44b1c11c6247cdf60fb4bad1b0a62"
+        },
+        {
+          "path": "files/triggers/{name}.yaml",
+          "size": 580,
+          "sha256": "495cc82cb1f24e1cfdc06ea47640c3193afdcd4cefe3839fdfd83e444055373c"
+        },
+        {
+          "path": "files/workflows/{name}.workflow.yaml",
+          "size": 481,
+          "sha256": "22eb802876ae2f22f3622605a9aded97cbeefc440c5df74ce40c92ea361603d6"
+        }
+      ]
+    },
+    {
+      "id": "webhook-shopify",
+      "name": "Webhook: Shopify",
+      "description": "Receives order events from a Shopify store, only with a valid signature (HMAC-SHA256, base64), and logs them.",
+      "kind": "solution",
+      "minVersion": "v0.1.0-alpha.16",
+      "files": [
+        {
+          "path": "template.yaml",
+          "size": 290,
+          "sha256": "8cde9a7948cff27557cbe9a5948c55721264b84deea28ffbf7f60123db7240db"
+        },
+        {
+          "path": "recipe.md",
+          "size": 4015,
+          "sha256": "055f337e942cf49f2b5f90c7a2455a9679e90449908c4390932c3883870a8f7b"
+        },
+        {
+          "path": "files/triggers/{name}.yaml",
+          "size": 570,
+          "sha256": "045263561d9122b2c369ca737898b51c519a24f5a91d21dfbb2cb4c147dc1bf8"
+        },
+        {
+          "path": "files/workflows/{name}.workflow.yaml",
+          "size": 521,
+          "sha256": "d7bd80594f7934dcfe6484fca0016512870bf5f56d1848496ff7b2343016acd1"
+        }
+      ]
+    },
+    {
+      "id": "webhook-slack",
+      "name": "Webhook: Slack",
+      "description": "Receives events of a Slack app, only with a valid and recent signature, and answers Slack's URL check.",
+      "kind": "solution",
+      "minVersion": "v0.1.0-alpha.16",
+      "files": [
+        {
+          "path": "template.yaml",
+          "size": 279,
+          "sha256": "3da527779265f04e74d87965a89ea0a5887142d8436565639cea838f650c6dbf"
+        },
+        {
+          "path": "recipe.md",
+          "size": 5220,
+          "sha256": "c5d6c602e150df2de8d310ef51da31b30e558958008ea4ddc379f2e38629be76"
+        },
+        {
+          "path": "files/triggers/{name}.yaml",
+          "size": 943,
+          "sha256": "f42c9abe9bb5fd3d23053db7e43aeca63af1752297a1d62f176d735b0109d461"
+        },
+        {
+          "path": "files/workflows/{name}.workflow.yaml",
+          "size": 965,
+          "sha256": "47b0602791327679d182ff15a8b58a090b1cecbc2b15255b06750a9abc6f4533"
+        }
+      ]
+    },
+    {
+      "id": "webhook-stripe",
+      "name": "Webhook: Stripe",
+      "description": "Receives payment events from Stripe, only with a valid and recent signature, and logs them.",
+      "kind": "solution",
+      "minVersion": "v0.1.0-alpha.16",
+      "files": [
+        {
+          "path": "template.yaml",
+          "size": 270,
+          "sha256": "87b3d6363439e7e60e5f19b1d7b0ff0dfe7e10341d5f94cbd425e293f85f16da"
+        },
+        {
+          "path": "recipe.md",
+          "size": 4185,
+          "sha256": "3d540ab564d313c95e797256add2631b143d6388f1c9721537f838dd441be48d"
+        },
+        {
+          "path": "files/triggers/{name}.yaml",
+          "size": 730,
+          "sha256": "6af494f896664963eec120c0d13927b5ce3dc0f1ae3e22ca70defb74f0ac5d52"
+        },
+        {
+          "path": "files/workflows/{name}.workflow.yaml",
+          "size": 524,
+          "sha256": "95bd112039dc25525d0a8a7ff40954a78ecff08c8d882520a1d70e8b08e26a7a"
+        }
+      ]
+    }
+  ]
+}
