@@ -1,0 +1,29 @@
+# Reads one CSV file (separated by ";") and appends its rows to out/{name}.csv, with the
+# name of the file in the column file. Replace the steps in between with your own.
+kind: Pipeline
+apiVersion: runnel/v1
+name: "{name}"
+parameters:
+  - name: FILE
+    description: CSV file to process
+    required: true
+transforms:
+  - id: read
+    type: csv.input
+    with:
+      path: ${FILE}
+      delimiter: ";"
+  - id: source
+    type: core.constant
+    with:
+      fields:
+        - { name: file, value: "{{ basename(params.FILE) }}" }
+  - id: write
+    type: csv.output
+    with:
+      path: out/{name}.csv
+      delimiter: ";"
+      ifExists: append
+links:
+  - { from: read, to: source }
+  - { from: source, to: write }

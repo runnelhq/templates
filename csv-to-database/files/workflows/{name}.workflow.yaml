@@ -1,0 +1,51 @@
+# Creates the table if it is missing and imports the CSV file INPUT with the pipeline.
+#   runnel run workflows/{name}.workflow.yaml
+#   runnel run --param INPUT=data/other.csv workflows/{name}.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+name: "{name}"
+parameters:
+  - name: INPUT
+    description: CSV file to import, relative to the project
+    default: data/{name}.csv
+outputs:
+  - name: WRITTEN
+    type: int
+    value: "{{ results.import.output.transforms.write.written }}"
+  - name: REJECTED
+    type: int
+    value: "{{ results.import.output.errors }}"
+actions:
+  - id: start
+    type: core.start
+  - id: out
+    type: file.mkdir
+    with:
+      path: out
+  - id: table
+    type: db.execute
+    with:
+      connection: "{name}"
+      sql: |
+        CREATE TABLE IF NOT EXISTS customers (
+          id INTEGER PRIMARY KEY,
+          name TEXT NOT NULL,
+          email TEXT,
+          revenue NUMERIC,
+          since DATE
+        )
+  - id: import
+    type: core.run-pipeline
+    with:
+      pipeline: pipelines/{name}.pipeline.yaml
+      params:
+        INPUT: ${INPUT}
+  - id: report
+    type: core.log
+    with:
+      message: "{{ results.import.output.transforms.write.written }} rows written, {{ results.import.output.errors }} rejected (see out/{name}-rejected.csv)"
+links:
+  - { from: start, to: out }
+  - { from: out, to: table }
+  - { from: table, to: import }
+  - { from: import, to: report }

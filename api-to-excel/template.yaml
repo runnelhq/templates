@@ -1,0 +1,9 @@
+id: api-to-excel
+name: API to Excel
+description: Reads all pages of a JSON API with http.request and writes the items to a sheet of an Excel workbook.
+kind: solution
+minVersion: v0.1.0-alpha.13
+files:
+  - path: connections/{name}.yaml
+  - path: workflows/{name}.workflow.yaml
+  - path: pipelines/{name}.pipeline.yaml

@@ -1,0 +1,14 @@
+# Started by triggers/{name}.yaml: request.body is the event; type names it
+# (e.g. payment_intent.succeeded), data.object the object it is about.
+kind: Workflow
+apiVersion: runnel/v1
+name: "{name}"
+actions:
+  - id: start
+    type: core.start
+  - id: report
+    type: core.log
+    with:
+      message: "{{ request?.body?.type ?? 'event' }}: {{ request?.body?.data?.object?.id ?? '?' }} {{ request?.body?.data?.object?.amount ?? '' }} {{ request?.body?.data?.object?.currency ?? '' }}"
+links:
+  - { from: start, to: report }

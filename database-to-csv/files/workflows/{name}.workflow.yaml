@@ -1,0 +1,31 @@
+# Creates the folder out/{name} and exports the tables with the pipeline.
+#   runnel run workflows/{name}.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+name: "{name}"
+outputs:
+  - name: CUSTOMERS
+    type: int
+    value: "{{ results.export.output.transforms.customers.written }}"
+  - name: ORDERS
+    type: int
+    value: "{{ results.export.output.transforms.orders.written }}"
+actions:
+  - id: start
+    type: core.start
+  - id: folder
+    type: file.mkdir
+    with:
+      path: out/{name}
+  - id: export
+    type: core.run-pipeline
+    with:
+      pipeline: pipelines/{name}.pipeline.yaml
+  - id: report
+    type: core.log
+    with:
+      message: "{{ results.export.output.transforms.customers.written }} customers and {{ results.export.output.transforms.orders.written }} orders written to out/{name}"
+links:
+  - { from: start, to: folder }
+  - { from: folder, to: export }
+  - { from: export, to: report }

@@ -1,0 +1,43 @@
+# Two ways to handle errors:
+# - The failure link from "work" to "clean-up" handles the error inside the run, e.g. to
+#   remove half-written files; "failed" then ends the run as failed anyway.
+# - settings.onError names a workflow that Runnel starts after a failed run of this
+#   workflow (from a trigger, the Windows service or runnel run; not from the editor).
+#   runnel run workflows/{name}.workflow.yaml
+#   runnel run --param FAIL=true workflows/{name}.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+name: "{name}"
+parameters:
+  - name: FAIL
+    type: bool
+    description: true lets the step "work" fail, to try the error handling
+    default: "false"
+settings:
+  onError: workflows/{name}-on-error.workflow.yaml
+actions:
+  - id: start
+    type: core.start
+  - id: work
+    type: core.check
+    with:
+      condition: "{{ !params.FAIL }}"
+      message: The work failed
+  - id: done
+    type: core.log
+    with:
+      message: The work is done
+  - id: clean-up
+    type: core.log
+    with:
+      level: warning
+      message: "Cleaning up after: {{ results.work.error }}"
+  - id: failed
+    type: core.abort
+    with:
+      message: "{{ results.work.error }}"
+links:
+  - { from: start, to: work }
+  - { from: work, to: done }
+  - { from: work, to: clean-up, when: failure }
+  - { from: clean-up, to: failed, when: always }

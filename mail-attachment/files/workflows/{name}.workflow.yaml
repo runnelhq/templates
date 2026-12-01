@@ -1,0 +1,60 @@
+# Sends the file FILE as an attachment to TO. If the file is missing (file.exists fails),
+# or the mail server refuses the mail, the run fails with the reason.
+#   runnel run --param TO=ops@example.com --param FILE=out/report.csv workflows/{name}.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+name: "{name}"
+parameters:
+  - name: TO
+    description: Recipients, separated by commas
+    default: ops@example.com
+  - name: FILE
+    description: File to attach, relative to the project
+    default: out/report.csv
+  - name: SUBJECT
+    description: Subject of the mail
+    default: "Report {{ formatDate(today(), 'yyyy-MM-dd') }}"
+outputs:
+  - name: MESSAGE_ID
+    value: "{{ results.send.output.messageId }}"
+actions:
+  - id: start
+    type: core.start
+  - id: check
+    type: file.exists
+    with:
+      path: ${FILE}
+      include: files
+  - id: send
+    type: mail.send
+    with:
+      connection: "{name}"
+      to: ${TO}
+      subject: "{{ params.SUBJECT }}"
+      body: |
+        Hello,
+
+        attached is {{ params.FILE }}.
+      html: |
+        <p>Hello,</p>
+        <p>attached is <b>{{ params.FILE }}</b>.</p>
+      attachments:
+        - ${FILE}
+  - id: sent
+    type: core.log
+    with:
+      message: "Sent ${FILE} to ${TO} ({{ results.send.output.size }} bytes)"
+  - id: missing
+    type: core.abort
+    with:
+      message: "${FILE} does not exist; nothing was sent"
+  - id: failed
+    type: core.abort
+    with:
+      message: "The mail was not sent: {{ results.send.error }}"
+links:
+  - { from: start, to: check }
+  - { from: check, to: send }
+  - { from: check, to: missing, when: failure }
+  - { from: send, to: sent }
+  - { from: send, to: failed, when: failure }

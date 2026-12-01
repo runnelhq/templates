@@ -1,0 +1,33 @@
+# Creates an issue; other workflows call it with core.run-workflow.
+#   runnel run --param REPO=owner/name --param TITLE="Import failed" workflows/{name}-create-issue.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+name: "{name}-create-issue"
+parameters:
+  - name: REPO
+    description: Repository as owner/name
+    required: true
+  - name: TITLE
+    required: true
+  - name: BODY
+    default: Created by Runnel
+outputs:
+  - name: NUMBER
+    type: int
+    value: "{{ results.create.output.body.number }}"
+  - name: URL
+    value: "{{ results.create.output.body.html_url }}"
+actions:
+  - id: start
+    type: core.start
+  - id: create
+    type: http.request
+    with:
+      connection: "{name}"
+      method: POST
+      url: repos/${REPO}/issues
+      body:
+        title: "${TITLE}"
+        body: "${BODY}"
+links:
+  - { from: start, to: create }

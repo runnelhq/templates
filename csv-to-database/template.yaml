@@ -1,0 +1,9 @@
+id: csv-to-database
+name: CSV to database
+description: Reads a CSV file, converts numbers and dates and inserts or updates the rows in a database table by their key.
+kind: solution
+minVersion: v0.1.0-alpha.13
+files:
+  - path: connections/{name}.yaml
+  - path: workflows/{name}.workflow.yaml
+  - path: pipelines/{name}.pipeline.yaml

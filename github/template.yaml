@@ -1,0 +1,13 @@
+id: github
+name: GitHub issues
+description: Reads all open issues of a GitHub repository page by page and creates new issues, e.g. when an import fails.
+kind: solution
+minVersion: v0.1.0-alpha.13
+files:
+  - path: connections/{name}.yaml
+  - path: workflows/{name}-open-issues.workflow.yaml
+  - path: workflows/{name}-create-issue.workflow.yaml
+variables:
+  - name: GITHUB_URL
+    description: Base address of the GitHub REST API; for GitHub Enterprise Server https://<host>/api/v3/
+    default: https://api.github.com/

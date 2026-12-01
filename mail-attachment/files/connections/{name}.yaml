@@ -1,0 +1,17 @@
+# The mail server: replace host, user and from with your own. For Office 365 use
+# host: smtp.office365.com with auth: oauth2, tenant, clientId and
+# clientSecret: ${secret:NAME}; for a test server on this computer (e.g. Mailpit)
+# host: localhost, port: "1025", tls: none, auth: none.
+kind: Connection
+apiVersion: runnel/v1
+name: "{name}"
+description: Mail server that sends the mails
+type: smtp
+with:
+  host: smtp.example.com
+  tls: starttls
+  auth: basic
+  user: runnel@example.com
+  password: ${secret:SMTP_PASSWORD}
+  from: Runnel <runnel@example.com>
+  timeout: 30s
