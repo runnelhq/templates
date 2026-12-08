@@ -6,7 +6,7 @@ output step, so a copied pair of steps writes its own file without changing the 
 
 ## What it creates
 
-- `connections/{name}.yaml` – the database, an SQLite file `data/{name}.db`.
+- `connections/{name}.connection.yaml` – the database, an SQLite file `data/{name}.db`.
 - `pipelines/{name}.pipeline.yaml` – reads the tables `customers` and `orders` and
   writes `out/{name}/customers.csv` and `out/{name}/orders.csv`.
 - `workflows/{name}.workflow.yaml` – creates the folder `out/{name}` and runs the
@@ -14,12 +14,11 @@ output step, so a copied pair of steps writes its own file without changing the 
 - `workflows/{name}-sample.workflow.yaml` – creates both tables with a few rows, to try
   the export; not needed with a database of your own.
 
-```yaml file=connections/{name}.yaml
+```yaml file=connections/{name}.connection.yaml
 # The database: an SQLite file, created on first use. For PostgreSQL or SQL Server
 # change type and with (host, database, user, password: ${secret:NAME}).
 kind: Connection
 apiVersion: runnel/v1
-name: "{name}"
 description: Database the tables are exported from
 type: sqlite
 with:
@@ -32,7 +31,6 @@ with:
 # pair of steps and give the output the name of the file as id.
 kind: Pipeline
 apiVersion: runnel/v1
-name: "{name}"
 transforms:
   - id: read-customers
     type: db.table-input
@@ -64,7 +62,6 @@ links:
 #   runnel run workflows/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 outputs:
   - name: CUSTOMERS
     type: int
@@ -82,7 +79,7 @@ actions:
   - id: export
     type: core.run-pipeline
     with:
-      pipeline: pipelines/{name}.pipeline.yaml
+      pipeline: "{name}"
   - id: report
     type: core.log
     with:
@@ -99,7 +96,6 @@ links:
 #   runnel run workflows/{name}-sample.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}-sample"
 actions:
   - id: start
     type: core.start

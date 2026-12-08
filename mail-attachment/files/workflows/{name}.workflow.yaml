@@ -3,7 +3,6 @@
 #   runnel run --param TO=ops@example.com --param FILE=out/report.csv workflows/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 parameters:
   - name: TO
     description: Recipients, separated by commas

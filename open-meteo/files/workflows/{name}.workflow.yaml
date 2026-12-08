@@ -3,7 +3,6 @@
 #   runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München workflows/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 parameters:
   - name: LAT
     description: Latitude

@@ -4,7 +4,6 @@
 #   runnel run --param REPO=owner/name workflows/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 parameters:
   - name: REPO
     description: Repository as owner/name
@@ -34,7 +33,7 @@ actions:
   - id: workbook
     type: core.run-pipeline
     with:
-      pipeline: pipelines/{name}.pipeline.yaml
+      pipeline: "{name}"
       records: "{{ results.fetch.output.items }}"
   - id: report
     type: core.log

@@ -3,7 +3,6 @@
 # pair of steps and give the output the name of the file as id.
 kind: Pipeline
 apiVersion: runnel/v1
-name: "{name}"
 transforms:
   - id: read-customers
     type: db.table-input

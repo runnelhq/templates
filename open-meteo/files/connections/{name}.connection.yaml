@@ -1,6 +1,5 @@
 kind: Connection
 apiVersion: runnel/v1
-name: "{name}"
 description: Open-Meteo weather API, free without sign-in for non-commercial use
 type: http
 with:

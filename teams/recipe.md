@@ -6,17 +6,16 @@ workflow `{name}` acts as a connector: other workflows call it, e.g. on a failur
 
 ## What it creates
 
-- `connections/{name}.yaml` – an `http` connection that adds the signature `sig` of the
+- `connections/{name}.connection.yaml` – an `http` connection that adds the signature `sig` of the
   webhook address as a secret.
 - `workflows/{name}.workflow.yaml` – posts a card with the parameters `TITLE` and `TEXT`.
 - `workflows/{name}-on-failure.workflow.yaml` – an example of a caller: when its step
   `work` fails, the channel gets a message and the run still ends as failed.
 
-```yaml file=connections/{name}.yaml
+```yaml file=connections/{name}.connection.yaml
 # The webhook address of a Teams channel; the signature sig is a secret.
 kind: Connection
 apiVersion: runnel/v1
-name: "{name}"
 description: Workflow webhook of a Teams channel
 type: http
 with:
@@ -33,7 +32,6 @@ with:
 #   runnel run --param TITLE="Import done" --param TEXT="1.234 rows" workflows/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 parameters:
   - name: TITLE
     required: true
@@ -69,7 +67,6 @@ links:
 # ends as failed. Replace "work" with your own actions.
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}-on-failure"
 actions:
   - id: start
     type: core.start
@@ -81,7 +78,7 @@ actions:
   - id: tell-teams
     type: core.run-workflow
     with:
-      workflow: workflows/{name}.workflow.yaml
+      workflow: "{name}"
       params:
         TITLE: "Run {{ run.id }} failed"
         TEXT: "{{ results.work.error }}"

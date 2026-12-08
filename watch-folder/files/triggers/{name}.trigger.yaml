@@ -4,11 +4,10 @@
 # Created switched off: set enabled: true once the workflow fits your files.
 kind: Trigger
 apiVersion: runnel/v1
-name: "{name}"
 description: Each new CSV file in inbox/{name}
 type: file
 enabled: false
-target: workflows/{name}.workflow.yaml
+workflow: "{name}"
 with:
   folder: inbox/{name}     # relative to the project, or absolute, e.g. \\server\share\in
   pattern: "*.csv"         # case is ignored

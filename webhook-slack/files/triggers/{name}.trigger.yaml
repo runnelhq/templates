@@ -5,11 +5,10 @@
 # Created switched off: set enabled: true once the secret is set.
 kind: Trigger
 apiVersion: runnel/v1
-name: "{name}"
 description: Events of a Slack app, only with a valid and recent signature
 type: http
 enabled: false
-target: workflows/{name}.workflow.yaml
+workflow: "{name}"
 with:
   method: POST
   path: /hooks/{name}

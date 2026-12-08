@@ -2,7 +2,6 @@
 #   runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/{name}-create-contact.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}-create-contact"
 parameters:
   - name: EMAIL
     required: true

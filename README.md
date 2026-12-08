@@ -13,22 +13,22 @@ Katalog über HTTPS und prüft jede Datei gegen die SHA-256 aus `index.json`.
 
 | id | Art | Inhalt | minVersion |
 |---|---|---|---|
-| `csv-to-database` | solution | CSV → Datenbank (`csv.input → core.convert → db.upsert`) | v0.1.0-alpha.13 |
-| `watch-folder` | solution | Ordner überwachen: Trigger `file`, verarbeiten, nach `done/` bzw. `error/` verschieben | v0.1.0-alpha.13 |
-| `api-to-excel` | solution | API → Excel (`http.request` mit Paginierung → `excel.output`) | v0.1.0-alpha.13 |
-| `database-to-csv` | solution | Datenbank → CSV mit `path: "out/{name}/{{ transform.id }}.csv"` (S78/S79) | v0.1.0-alpha.17 |
-| `mail-attachment` | solution | E-Mail mit Anhang (`mail.send`) | v0.1.0-alpha.13 |
-| `error-handling` | solution | Fehler-Link und Fehler-Workflow (`settings.onError`) | v0.1.0-alpha.13 |
-| `webhook-github` | solution | Kochbuch: Webhook von GitHub (HMAC) | v0.1.0-alpha.16 |
-| `webhook-shopify` | solution | Kochbuch: Webhook von Shopify (HMAC, base64) | v0.1.0-alpha.16 |
-| `webhook-slack` | solution | Kochbuch: Events einer Slack-App (HMAC mit Zeitstempel) | v0.1.0-alpha.16 |
-| `webhook-stripe` | solution | Kochbuch: Webhook von Stripe (HMAC mit Zeitstempel) | v0.1.0-alpha.16 |
-| `open-meteo` | solution | Kochbuch: Wetter von Open-Meteo, ohne Anmeldung | v0.1.0-alpha.13 |
-| `teams` | solution | Kochbuch: Nachricht an einen Teams-Kanal | v0.1.0-alpha.9 |
-| `github` | solution | Kochbuch: Issues eines GitHub-Repositorys lesen und anlegen | v0.1.0-alpha.13 |
-| `hubspot` | solution | Kochbuch: Kontakte in HubSpot | v0.1.0-alpha.13 |
-| `lexware` | solution | Kochbuch: Kontakte in Lexware Office | v0.1.0-alpha.13 |
-| `sharepoint` | solution | Kochbuch: ZIP-Dateien aus SharePoint (Microsoft Graph, OAuth2) | v0.1.0-alpha.13 |
+| `csv-to-database` | solution | CSV → Datenbank (`csv.input → core.convert → db.upsert`) | v0.1.0-alpha.23 |
+| `watch-folder` | solution | Ordner überwachen: Trigger `file`, verarbeiten, nach `done/` bzw. `error/` verschieben | v0.1.0-alpha.23 |
+| `api-to-excel` | solution | API → Excel (`http.request` mit Paginierung → `excel.output`) | v0.1.0-alpha.23 |
+| `database-to-csv` | solution | Datenbank → CSV mit `path: "out/{name}/{{ transform.id }}.csv"` (S78/S79) | v0.1.0-alpha.23 |
+| `mail-attachment` | solution | E-Mail mit Anhang (`mail.send`) | v0.1.0-alpha.23 |
+| `error-handling` | solution | Fehler-Link und Fehler-Workflow (`settings.onError`) | v0.1.0-alpha.23 |
+| `webhook-github` | solution | Kochbuch: Webhook von GitHub (HMAC) | v0.1.0-alpha.23 |
+| `webhook-shopify` | solution | Kochbuch: Webhook von Shopify (HMAC, base64) | v0.1.0-alpha.23 |
+| `webhook-slack` | solution | Kochbuch: Events einer Slack-App (HMAC mit Zeitstempel) | v0.1.0-alpha.23 |
+| `webhook-stripe` | solution | Kochbuch: Webhook von Stripe (HMAC mit Zeitstempel) | v0.1.0-alpha.23 |
+| `open-meteo` | solution | Kochbuch: Wetter von Open-Meteo, ohne Anmeldung | v0.1.0-alpha.23 |
+| `teams` | solution | Kochbuch: Nachricht an einen Teams-Kanal | v0.1.0-alpha.23 |
+| `github` | solution | Kochbuch: Issues eines GitHub-Repositorys lesen und anlegen | v0.1.0-alpha.23 |
+| `hubspot` | solution | Kochbuch: Kontakte in HubSpot | v0.1.0-alpha.23 |
+| `lexware` | solution | Kochbuch: Kontakte in Lexware Office | v0.1.0-alpha.23 |
+| `sharepoint` | solution | Kochbuch: ZIP-Dateien aus SharePoint (Microsoft Graph, OAuth2) | v0.1.0-alpha.23 |
 
 Nicht übernommen sind die Kochbuch-Rezepte, die Beispieldaten mitbringen (`excel`, `xml`: `.xlsx`/`.xml` sind im
 Katalog nicht erlaubt) oder ein Plugin brauchen (`iban`, `ldap`, `testdaten`): `runnel validate` kennt ihre Bausteine
@@ -58,9 +58,9 @@ id: csv-to-database              # = Name des Ordners; Kleinbuchstaben, Ziffern,
 name: CSV to database            # englisch, eine Zeile, ≤ 60 Zeichen
 description: Reads a CSV file, … # englisch, ein Satz, ≤ 300 Zeichen
 kind: solution                   # workflow | pipeline (genau eine Datei dieser Art) | solution (zwei oder mehr)
-minVersion: v0.1.0-alpha.13      # kleinste Runnel-Version, die alle Bausteine, Felder und Ausdrücke kennt
+minVersion: v0.1.0-alpha.23      # kleinste Runnel-Version, die alle Bausteine, Felder und Ausdrücke kennt
 files:                           # Pfade relativ zum Projekt; der Inhalt liegt unter files/<path>
-  - path: connections/{name}.yaml
+  - path: connections/{name}.connection.yaml
   - path: workflows/{name}.workflow.yaml
   - path: pipelines/{name}.pipeline.yaml
 variables:                       # Variablen für project.yaml; fehlende legt der Editor an, vorhandene bleiben
@@ -77,10 +77,11 @@ Beim Anlegen wählt der Benutzer einen Namen; er ersetzt `{name}` in den Pfaden 
 Vorlage mehrmals angelegt werden kann. Regeln:
 
 - Jeder Pfad enthält `{name}`. Verweise zwischen den Dateien einer Lösung nutzen ihn ebenfalls
-  (`target: workflows/{name}.workflow.yaml`, `connection: "{name}"`, `path: /hooks/{name}`).
+  (`workflow: "{name}"`, `pipeline: "{name}"`, `onError: "{name}-on-error"`, `connection: "{name}"`,
+  `path: /hooks/{name}`). Runnel verweist über Namen, nie über Pfade.
 - Ersetzt wird `{name}` nur, wenn es nicht an eine weitere Klammer grenzt; `{{name}}` bleibt ein Ausdruck. Die Prüfung
   meldet solche Stellen, Ausdrücke schreibt man mit Leerzeichen: `{{ name }}`.
-- Ein Wert, der mit `{name}` beginnt, steht in Anführungszeichen (`name: "{name}"`), sonst liest YAML ein Objekt.
+- Ein Wert, der mit `{name}` beginnt, steht in Anführungszeichen (`workflow: "{name}"`), sonst liest YAML ein Objekt.
 - Erlaubte Namen: Kleinbuchstaben, Ziffern und einzelne Bindestriche, mit einem Buchstaben am Anfang, höchstens 40
   Zeichen (z. B. `orders`, `import-2`). So bleibt der Name in Pfaden, YAML und IDs gültig.
 - In `recipe.md` steht `{name}` für den gewählten Namen; der Editor kann ihn beim Anzeigen ersetzen.
@@ -98,7 +99,7 @@ Wird mit `go run ./cmd/templates index` aus den Ordnern erzeugt und eingecheckt;
       "name": "CSV to database",
       "description": "Reads a CSV file, …",
       "kind": "solution",
-      "minVersion": "v0.1.0-alpha.13",
+      "minVersion": "v0.1.0-alpha.23",
       "files": [
         { "path": "template.yaml", "size": 312, "sha256": "…" },
         { "path": "recipe.md", "size": 4711, "sha256": "…" },
@@ -129,9 +130,14 @@ Die CI prüft alle Regeln; dieselben Prüfungen laufen lokal (Abschnitt „Prüf
 - **Pfade:** relativ, mit `/`, ohne `..`, `.`, Laufwerk oder `:`, ohne versteckte Dateien; Buchstaben, Ziffern, `.`,
   `_`, `-` und `{name}`. Zwei Pfade dürfen sich nicht nur in Groß- und Kleinschreibung unterscheiden (Windows).
 - **Endungen:** `.yaml`/`.yml`, `.md` und `.js` (nur unter `scripts/`).
-- **Arten von Dateien:** `Workflow` (`*.workflow.yaml`), `Pipeline` (`*.pipeline.yaml`), `Trigger` (unter `triggers/`),
-  `Connection` (unter `connections/`), `Environment` (unter `environments/`). Keine `project.yaml` und keine Plugins:
-  Eine Vorlage kommt in ein bestehendes Projekt; was sie dort braucht, steht unter `variables`.
+- **Arten von Dateien** nach
+  [ADR 0032](https://github.com/runnelhq/runnel/blob/main/docs/adr/0032-einheitliche-dateien-und-namen.md) von Runnel:
+  Jede YAML-Datei ist ein Baustein `<name>.<art>.yaml`, die Endung passt zu `kind`: `Workflow` (`.workflow.yaml`),
+  `Pipeline` (`.pipeline.yaml`), `Trigger` (`.trigger.yaml`), `Connection` (`.connection.yaml`), `Environment`
+  (`.environment.yaml`). Der Name ist der Dateiname ohne Endung (Kleinbuchstaben, Ziffern, `-`); das Feld `name` gibt
+  es in Bausteinen nicht. Der Ordner ist frei; die Vorlagen nutzen die Ordner, die `runnel init` vorschlägt
+  (`workflows/`, `pipelines/`, `triggers/`, `connections/`). Keine `project.yaml` und keine Plugins: Eine Vorlage
+  kommt in ein bestehendes Projekt; was sie dort braucht, steht unter `variables`.
 - **Trigger** immer mit `enabled: false`.
 - **Secrets:** Felder für Zugangsdaten (`password`, `secret`, `token`, `apiKey`, `clientSecret`, `passphrase`,
   `privateKey` und alle Felder, die der Connection-Typ als Secret kennzeichnet) enthalten nur `${secret:NAME}`, nie
@@ -184,13 +190,15 @@ Das Rezept erklärt die Vorlage im Editor und im Kochbuch der Website. Aufbau:
 
 1. `templates probe` zeigt, ab welcher Version `runnel validate` die Vorlage annimmt – eine **untere Grenze**:
    ```bash
-   for v in v0.1.0-alpha.13 v0.1.0-alpha.16 v0.1.0-alpha.17; do .github/scripts/get-runnel.sh $v bin; done
-   go run ./cmd/templates probe --runnel bin/runnel-v0.1.0-alpha.13 --runnel bin/runnel-v0.1.0-alpha.16 --runnel bin/runnel-v0.1.0-alpha.17
+   for v in v0.1.0-alpha.17 v0.1.0-alpha.23; do .github/scripts/get-runnel.sh $v bin; done
+   go run ./cmd/templates probe --runnel bin/runnel-v0.1.0-alpha.17 --runnel bin/runnel-v0.1.0-alpha.23
    ```
 2. Im [CHANGELOG](https://github.com/runnelhq/runnel/blob/main/CHANGELOG.md) von Runnel prüfen, ab wann sich Felder
-   und Ausdrücke so verhalten, wie die Vorlage es braucht. Beispiel: `database-to-csv` besteht `validate` schon ab
-   alpha.13, aber erst ab alpha.17 wertet `csv.output` `{{ transform.id }}` im `path` aus (S79); ältere Versionen
-   legen eine Datei mit dem Namen `{{ transform.id }}.csv` an. Daher `minVersion: v0.1.0-alpha.17`.
+   und Ausdrücke so verhalten, wie die Vorlage es braucht. Beispiel: `csv.output` wertet `{{ transform.id }}` im `path`
+   erst ab alpha.17 aus (S79); ältere Versionen nehmen `database-to-csv` an, legen aber eine Datei mit dem Namen
+   `{{ transform.id }}.csv` an.
+   Seit ADR 0032 (Dateien `<name>.<art>.yaml`, Verweise über Namen, alpha.23) gilt für alle Vorlagen mindestens
+   `minVersion: v0.1.0-alpha.23`; ältere Versionen erkennen die Dateien nicht.
 3. Gibt es den nötigen Baustein erst auf `main` von Runnel, wartet die Vorlage auf das nächste Release.
 
 ## Prüfen
@@ -203,8 +211,8 @@ go run ./cmd/templates check
 ```
 
 ```bash
-.github/scripts/get-runnel.sh v0.1.0-alpha.17 bin
-go run ./cmd/templates validate --runnel bin/runnel-v0.1.0-alpha.17
+.github/scripts/get-runnel.sh v0.1.0-alpha.23 bin
+go run ./cmd/templates validate --runnel bin/runnel-v0.1.0-alpha.23
 ```
 
 | Befehl | Zweck |

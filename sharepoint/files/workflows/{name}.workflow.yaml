@@ -5,7 +5,6 @@
 #   runnel run -v --param 'PATHS=["Exports/2026/orders-north.zip"]' workflows/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 parameters:
   - name: PATHS
     type: json
@@ -30,7 +29,7 @@ actions:
     type: core.run-workflow
     forEach: "{{ params.PATHS }}"
     with:
-      workflow: workflows/{name}-file.workflow.yaml
+      workflow: "{name}-file"
       params:
         PATH: "{{ row }}"
   - id: report

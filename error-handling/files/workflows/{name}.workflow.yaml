@@ -7,14 +7,13 @@
 #   runnel run --param FAIL=true workflows/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 parameters:
   - name: FAIL
     type: bool
     description: true lets the step "work" fail, to try the error handling
     default: "false"
 settings:
-  onError: workflows/{name}-on-error.workflow.yaml
+  onError: "{name}-on-error"
 actions:
   - id: start
     type: core.start

@@ -2,7 +2,7 @@ id: webhook-slack
 name: "Webhook: Slack"
 description: Receives events of a Slack app, only with a valid and recent signature, and answers Slack's URL check.
 kind: solution
-minVersion: v0.1.0-alpha.16
+minVersion: v0.1.0-alpha.23
 files:
-  - path: triggers/{name}.yaml
+  - path: triggers/{name}.trigger.yaml
   - path: workflows/{name}.workflow.yaml

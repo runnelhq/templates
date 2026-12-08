@@ -1,7 +1,6 @@
 # The webhook address of a Teams channel; the signature sig is a secret.
 kind: Connection
 apiVersion: runnel/v1
-name: "{name}"
 description: Workflow webhook of a Teams channel
 type: http
 with:

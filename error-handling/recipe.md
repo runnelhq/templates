@@ -22,14 +22,13 @@ a failed run afterwards – with what failed, where and why.
 #   runnel run --param FAIL=true workflows/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 parameters:
   - name: FAIL
     type: bool
     description: true lets the step "work" fail, to try the error handling
     default: "false"
 settings:
-  onError: workflows/{name}-on-error.workflow.yaml
+  onError: "{name}-on-error"
 actions:
   - id: start
     type: core.start
@@ -63,12 +62,11 @@ links:
 # (settings.onError there) and passes the FAILED_… parameters declared here, as text.
 # To use it for all workflows of the project, name it in project.yaml:
 #   settings:
-#     onError: workflows/{name}-on-error.workflow.yaml
+#     onError: "{name}-on-error"
 # Try it by hand:
 #   runnel run --param FAILED_ERROR=boom workflows/{name}-on-error.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}-on-error"
 description: Reports a failed run
 parameters:
   - name: FAILED_PATH

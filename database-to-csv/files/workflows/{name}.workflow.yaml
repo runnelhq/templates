@@ -2,7 +2,6 @@
 #   runnel run workflows/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 outputs:
   - name: CUSTOMERS
     type: int
@@ -20,7 +19,7 @@ actions:
   - id: export
     type: core.run-pipeline
     with:
-      pipeline: pipelines/{name}.pipeline.yaml
+      pipeline: "{name}"
   - id: report
     type: core.log
     with:

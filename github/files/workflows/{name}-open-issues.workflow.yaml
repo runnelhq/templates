@@ -3,7 +3,6 @@
 #   runnel run --param REPO=owner/name workflows/{name}-open-issues.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}-open-issues"
 parameters:
   - name: REPO
     description: Repository as owner/name

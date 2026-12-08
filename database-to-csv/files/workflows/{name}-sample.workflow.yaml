@@ -3,7 +3,6 @@
 #   runnel run workflows/{name}-sample.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}-sample"
 actions:
   - id: start
     type: core.start

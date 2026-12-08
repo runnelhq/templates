@@ -6,15 +6,14 @@ recipe to try things out. Open-Meteo is free for non-commercial use.
 
 ## What it creates
 
-- `connections/{name}.yaml` – an `http` connection to the API, without sign-in.
+- `connections/{name}.connection.yaml` – an `http` connection to the API, without sign-in.
 - `workflows/{name}.workflow.yaml` – reads the current weather for the place in the
   parameters `LAT`, `LON` and `PLACE` and logs it; the temperature is the output
   `TEMPERATURE`.
 
-```yaml file=connections/{name}.yaml
+```yaml file=connections/{name}.connection.yaml
 kind: Connection
 apiVersion: runnel/v1
-name: "{name}"
 description: Open-Meteo weather API, free without sign-in for non-commercial use
 type: http
 with:
@@ -27,7 +26,6 @@ with:
 #   runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München workflows/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 parameters:
   - name: LAT
     description: Latitude

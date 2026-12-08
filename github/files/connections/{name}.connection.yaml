@@ -1,6 +1,5 @@
 kind: Connection
 apiVersion: runnel/v1
-name: "{name}"
 description: GitHub REST API with a token
 type: http
 with:

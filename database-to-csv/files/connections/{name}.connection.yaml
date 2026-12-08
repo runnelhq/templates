@@ -2,8 +2,7 @@
 # change type and with (host, database, user, password: ${secret:NAME}).
 kind: Connection
 apiVersion: runnel/v1
-name: "{name}"
-description: Database the CSV rows are written to
+description: Database the tables are exported from
 type: sqlite
 with:
   path: data/{name}.db

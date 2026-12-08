@@ -6,16 +6,15 @@ e.g. when a nightly import fails. Signs in with a personal access token.
 
 ## What it creates
 
-- `connections/{name}.yaml` – an `http` connection to the API with the token as bearer.
+- `connections/{name}.connection.yaml` – an `http` connection to the API with the token as bearer.
 - `workflows/{name}-open-issues.workflow.yaml` – reads all open issues of the repository
   `REPO` and logs them; their number is the output `COUNT`.
 - `workflows/{name}-create-issue.workflow.yaml` – creates an issue with `TITLE` and
   `BODY`; a connector for other workflows, with `NUMBER` and `URL` as outputs.
 
-```yaml file=connections/{name}.yaml
+```yaml file=connections/{name}.connection.yaml
 kind: Connection
 apiVersion: runnel/v1
-name: "{name}"
 description: GitHub REST API with a token
 type: http
 with:
@@ -33,7 +32,6 @@ with:
 #   runnel run --param REPO=owner/name workflows/{name}-open-issues.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}-open-issues"
 parameters:
   - name: REPO
     description: Repository as owner/name
@@ -72,7 +70,6 @@ links:
 #   runnel run --param REPO=owner/name --param TITLE="Import failed" workflows/{name}-create-issue.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}-create-issue"
 parameters:
   - name: REPO
     description: Repository as owner/name

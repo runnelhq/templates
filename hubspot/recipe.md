@@ -6,16 +6,15 @@ with the access token of a private app.
 
 ## What it creates
 
-- `connections/{name}.yaml` – an `http` connection to the API with the token as bearer.
+- `connections/{name}.connection.yaml` – an `http` connection to the API with the token as bearer.
 - `workflows/{name}-contacts.workflow.yaml` – reads all contacts page by page and logs
   their e-mail addresses; their number is the output `COUNT`.
 - `workflows/{name}-create-contact.workflow.yaml` – creates a contact from `EMAIL`,
   `FIRSTNAME` and `LASTNAME`; a connector for other workflows with the ID as output.
 
-```yaml file=connections/{name}.yaml
+```yaml file=connections/{name}.connection.yaml
 kind: Connection
 apiVersion: runnel/v1
-name: "{name}"
 description: HubSpot CRM API with a private app token
 type: http
 with:
@@ -29,7 +28,6 @@ with:
 #   runnel run workflows/{name}-contacts.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}-contacts"
 outputs:
   - name: COUNT
     type: int
@@ -66,7 +64,6 @@ links:
 #   runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/{name}-create-contact.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}-create-contact"
 parameters:
   - name: EMAIL
     required: true

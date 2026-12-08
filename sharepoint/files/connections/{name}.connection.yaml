@@ -2,7 +2,6 @@
 # Sites.Selected (access granted per site, recommended) or Files.Read.All.
 kind: Connection
 apiVersion: runnel/v1
-name: "{name}"
 description: SharePoint Online over Microsoft Graph
 type: http
 with:

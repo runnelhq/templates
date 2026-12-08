@@ -4,7 +4,6 @@
 # host: localhost, port: "1025", tls: none, auth: none.
 kind: Connection
 apiVersion: runnel/v1
-name: "{name}"
 description: Mail server that sends the mails
 type: smtp
 with:

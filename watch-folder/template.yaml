@@ -2,8 +2,8 @@ id: watch-folder
 name: Watch a folder
 description: Processes each new CSV file in a folder as soon as it arrives and moves it to done/, or to error/ if it fails.
 kind: solution
-minVersion: v0.1.0-alpha.13
+minVersion: v0.1.0-alpha.23
 files:
-  - path: triggers/{name}.yaml
+  - path: triggers/{name}.trigger.yaml
   - path: workflows/{name}.workflow.yaml
   - path: pipelines/{name}.pipeline.yaml

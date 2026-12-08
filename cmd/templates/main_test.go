@@ -23,7 +23,7 @@ func writeFile(t *testing.T, p, content string) {
 func demoRepo(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
-	wf := "kind: Workflow\napiVersion: runnel/v1\nname: \"{name}\"\nactions:\n  - id: start\n    type: core.start\n"
+	wf := "kind: Workflow\napiVersion: runnel/v1\ndescription: Runs {name}\nactions:\n  - id: start\n    type: core.start\n"
 	writeFile(t, filepath.Join(root, "demo", "template.yaml"), "id: demo\nname: Demo\ndescription: A demo.\nkind: workflow\nminVersion: v0.1.0-alpha.17\nfiles:\n  - path: workflows/{name}.workflow.yaml\n")
 	writeFile(t, filepath.Join(root, "demo", "recipe.md"), "# Demo\n\n## What it creates\n\n```yaml file=workflows/{name}.workflow.yaml\n"+wf+"```\n\n## Setup\n\nNothing.\n\n## Try it\n\nRun it.\n")
 	writeFile(t, filepath.Join(root, "demo", "files", "workflows", "{name}.workflow.yaml"), wf)
@@ -77,7 +77,7 @@ func TestVersionsAndRender(t *testing.T) {
 		t.Fatalf("render: %v\n%s", err, out)
 	}
 	b, err := os.ReadFile(filepath.Join(project, "workflows", "orders.workflow.yaml"))
-	if err != nil || !strings.Contains(string(b), `name: "orders"`) {
+	if err != nil || !strings.Contains(string(b), "description: Runs orders") {
 		t.Fatalf("rendered file: %v\n%s", err, b)
 	}
 }

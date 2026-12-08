@@ -2,9 +2,9 @@ id: teams
 name: Microsoft Teams
 description: Posts a message as a card to a Teams channel through a workflow webhook; other workflows call it, e.g. on failure.
 kind: solution
-minVersion: v0.1.0-alpha.9
+minVersion: v0.1.0-alpha.23
 files:
-  - path: connections/{name}.yaml
+  - path: connections/{name}.connection.yaml
   - path: workflows/{name}.workflow.yaml
   - path: workflows/{name}-on-failure.workflow.yaml
 variables:

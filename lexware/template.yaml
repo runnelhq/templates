@@ -2,9 +2,9 @@ id: lexware
 name: Lexware Office contacts
 description: Reads all contacts from Lexware Office page by page and waits when the API's rate limit is reached.
 kind: solution
-minVersion: v0.1.0-alpha.13
+minVersion: v0.1.0-alpha.23
 files:
-  - path: connections/{name}.yaml
+  - path: connections/{name}.connection.yaml
   - path: workflows/{name}-contacts.workflow.yaml
 variables:
   - name: LEXWARE_URL

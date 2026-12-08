@@ -6,14 +6,13 @@ API's rate limit. Signs in with an API key.
 
 ## What it creates
 
-- `connections/{name}.yaml` – an `http` connection to the API with the key as bearer.
+- `connections/{name}.connection.yaml` – an `http` connection to the API with the key as bearer.
 - `workflows/{name}-contacts.workflow.yaml` – reads all contacts page by page and logs
   how many there are; their number is the output `COUNT`.
 
-```yaml file=connections/{name}.yaml
+```yaml file=connections/{name}.connection.yaml
 kind: Connection
 apiVersion: runnel/v1
-name: "{name}"
 description: Lexware Office public API with an API key
 type: http
 with:
@@ -31,7 +30,6 @@ with:
 #   runnel run workflows/{name}-contacts.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}-contacts"
 outputs:
   - name: COUNT
     type: int
