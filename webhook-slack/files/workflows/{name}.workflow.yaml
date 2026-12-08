@@ -1,9 +1,8 @@
-# Started by triggers/{name}.yaml. When the Request URL is set up, Slack sends
+# Started by triggers/{name}.trigger.yaml. When the Request URL is set up, Slack sends
 # type url_verification and expects the challenge back; otherwise it gets 200 at once
 # and the workflow goes on with the event (event.type, e.g. app_mention).
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 actions:
   - id: start
     type: core.start

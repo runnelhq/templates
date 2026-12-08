@@ -2,7 +2,7 @@ id: webhook-shopify
 name: "Webhook: Shopify"
 description: Receives order events from a Shopify store, only with a valid signature (HMAC-SHA256, base64), and logs them.
 kind: solution
-minVersion: v0.1.0-alpha.16
+minVersion: v0.1.0-alpha.23
 files:
-  - path: triggers/{name}.yaml
+  - path: triggers/{name}.trigger.yaml
   - path: workflows/{name}.workflow.yaml

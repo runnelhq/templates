@@ -7,7 +7,7 @@ failed.
 
 ## What it creates
 
-- `triggers/{name}.yaml` – a file trigger on `inbox/{name}` for `*.csv`. It is created
+- `triggers/{name}.trigger.yaml` – a file trigger on `inbox/{name}` for `*.csv`. It is created
   **switched off** (`enabled: false`).
 - `workflows/{name}.workflow.yaml` – processes the file in the parameter `FILE` and
   moves it to `inbox/{name}/done/`; on a failure it moves it to `inbox/{name}/error/`
@@ -15,18 +15,17 @@ failed.
 - `pipelines/{name}.pipeline.yaml` – the processing: reads the file and appends its rows
   to `out/{name}.csv`, with the file name in the column `file`. Replace it with your own.
 
-```yaml file=triggers/{name}.yaml
+```yaml file=triggers/{name}.trigger.yaml
 # Starts the workflow for each new CSV file in inbox/{name} while the server or the
 # Windows service runs. A file counts once it is unchanged over two looks into the
 # folder. Subfolders (done, error) are not watched.
 # Created switched off: set enabled: true once the workflow fits your files.
 kind: Trigger
 apiVersion: runnel/v1
-name: "{name}"
 description: Each new CSV file in inbox/{name}
 type: file
 enabled: false
-target: workflows/{name}.workflow.yaml
+workflow: "{name}"
 with:
   folder: inbox/{name}     # relative to the project, or absolute, e.g. \\server\share\in
   pattern: "*.csv"         # case is ignored
@@ -38,11 +37,10 @@ with:
 # Processes one file: the pipeline reads it and appends its rows to out/{name}.csv.
 # Afterwards the file is moved to inbox/{name}/done, or to inbox/{name}/error if
 # processing failed; then the run fails, so the error shows in the run history.
-# Started by triggers/{name}.yaml; on its own:
+# Started by triggers/{name}.trigger.yaml; on its own:
 #   runnel run --param FILE=inbox/{name}/orders.csv workflows/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 parameters:
   - name: FILE
     description: Path of the new file
@@ -69,7 +67,7 @@ actions:
   - id: process
     type: core.run-pipeline
     with:
-      pipeline: pipelines/{name}.pipeline.yaml
+      pipeline: "{name}"
       params:
         FILE: ${FILE}
   - id: done
@@ -108,7 +106,6 @@ links:
 # name of the file in the column file. Replace the steps in between with your own.
 kind: Pipeline
 apiVersion: runnel/v1
-name: "{name}"
 parameters:
   - name: FILE
     description: CSV file to process
@@ -144,7 +141,7 @@ subfolders `done` and `error` are not watched.
 1. Adapt the pipeline to your files (delimiter, fields, target).
 2. If the files arrive elsewhere, change `folder` in the trigger, e.g. to a share
    `\\server\share\in`; the account of the Windows service needs access to it.
-3. Switch the trigger on: `enabled: true` in `triggers/{name}.yaml` (or the switch in the
+3. Switch the trigger on: `enabled: true` in `triggers/{name}.trigger.yaml` (or the switch in the
    editor).
 
 ## Try it

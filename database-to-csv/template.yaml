@@ -2,9 +2,9 @@ id: database-to-csv
 name: Database to CSV
 description: Exports database tables to CSV files named after their output step with {{ transform.id }}.
 kind: solution
-minVersion: v0.1.0-alpha.17
+minVersion: v0.1.0-alpha.23
 files:
-  - path: connections/{name}.yaml
+  - path: connections/{name}.connection.yaml
   - path: workflows/{name}.workflow.yaml
   - path: workflows/{name}-sample.workflow.yaml
   - path: pipelines/{name}.pipeline.yaml

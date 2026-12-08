@@ -4,7 +4,6 @@
 #   runnel run workflows/{name}-contacts.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}-contacts"
 outputs:
   - name: COUNT
     type: int

@@ -1,11 +1,10 @@
 # Processes one file: the pipeline reads it and appends its rows to out/{name}.csv.
 # Afterwards the file is moved to inbox/{name}/done, or to inbox/{name}/error if
 # processing failed; then the run fails, so the error shows in the run history.
-# Started by triggers/{name}.yaml; on its own:
+# Started by triggers/{name}.trigger.yaml; on its own:
 #   runnel run --param FILE=inbox/{name}/orders.csv workflows/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 parameters:
   - name: FILE
     description: Path of the new file
@@ -32,7 +31,7 @@ actions:
   - id: process
     type: core.run-pipeline
     with:
-      pipeline: pipelines/{name}.pipeline.yaml
+      pipeline: "{name}"
       params:
         FILE: ${FILE}
   - id: done

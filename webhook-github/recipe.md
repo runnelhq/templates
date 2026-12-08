@@ -9,22 +9,21 @@ front).
 
 ## What it creates
 
-- `triggers/{name}.yaml` – an HTTP trigger on `POST /hooks/{name}` that checks the
+- `triggers/{name}.trigger.yaml` – an HTTP trigger on `POST /hooks/{name}` that checks the
   signature. It is created **switched off** (`enabled: false`).
 - `workflows/{name}.workflow.yaml` – the workflow the trigger starts; it logs the event,
   the repository and the branch.
 
-```yaml file=triggers/{name}.yaml
+```yaml file=triggers/{name}.trigger.yaml
 # GitHub signs the raw body with HMAC-SHA256 and the secret of the webhook and sends
 # X-Hub-Signature-256: sha256=<hex>. Without a valid signature the answer is 401.
 # Created switched off: set enabled: true once the secret is set.
 kind: Trigger
 apiVersion: runnel/v1
-name: "{name}"
 description: Push events from GitHub, only with a valid signature
 type: http
 enabled: false
-target: workflows/{name}.workflow.yaml
+workflow: "{name}"
 with:
   method: POST
   path: /hooks/{name}
@@ -36,11 +35,10 @@ with:
 ```
 
 ```yaml file=workflows/{name}.workflow.yaml
-# Started by triggers/{name}.yaml: request.body is the JSON of the event,
+# Started by triggers/{name}.trigger.yaml: request.body is the JSON of the event,
 # request.headers its headers (X-Github-Event: push, ping, …).
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 actions:
   - id: start
     type: core.start
@@ -65,7 +63,7 @@ answer within 10 seconds. The secret appears only as `${secret:…}` and never i
    `runnel secret set GITHUB_WEBHOOK_SECRET`.
 2. In GitHub, add the webhook with *Content type* `application/json` and the trigger's
    address as *Payload URL*, e.g. `https://runnel.example.com:7301/hooks/{name}`.
-3. Switch the trigger on: `enabled: true` in `triggers/{name}.yaml` (or the switch in the
+3. Switch the trigger on: `enabled: true` in `triggers/{name}.trigger.yaml` (or the switch in the
    editor).
 
 ## Try it

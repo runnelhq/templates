@@ -1,8 +1,7 @@
-# Started by triggers/{name}.yaml: request.body is the JSON of the event,
+# Started by triggers/{name}.trigger.yaml: request.body is the JSON of the event,
 # request.headers its headers (X-Github-Event: push, ping, …).
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 actions:
   - id: start
     type: core.start

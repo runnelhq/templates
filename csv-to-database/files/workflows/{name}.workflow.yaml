@@ -3,7 +3,6 @@
 #   runnel run --param INPUT=data/other.csv workflows/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 parameters:
   - name: INPUT
     description: CSV file to import, relative to the project
@@ -37,7 +36,7 @@ actions:
   - id: import
     type: core.run-pipeline
     with:
-      pipeline: pipelines/{name}.pipeline.yaml
+      pipeline: "{name}"
       params:
         INPUT: ${INPUT}
   - id: report

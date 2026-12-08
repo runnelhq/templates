@@ -2,9 +2,9 @@ id: sharepoint
 name: SharePoint files (Microsoft Graph)
 description: Downloads ZIP files from a SharePoint document library, unpacks them and appends the CSV files inside to one file.
 kind: solution
-minVersion: v0.1.0-alpha.13
+minVersion: v0.1.0-alpha.23
 files:
-  - path: connections/{name}.yaml
+  - path: connections/{name}.connection.yaml
   - path: workflows/{name}.workflow.yaml
   - path: workflows/{name}-file.workflow.yaml
   - path: pipelines/{name}.pipeline.yaml

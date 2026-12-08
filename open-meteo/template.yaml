@@ -2,9 +2,9 @@ id: open-meteo
 name: Weather (Open-Meteo)
 description: Reads the current temperature and wind speed for a place from Open-Meteo, without sign-in.
 kind: solution
-minVersion: v0.1.0-alpha.13
+minVersion: v0.1.0-alpha.23
 files:
-  - path: connections/{name}.yaml
+  - path: connections/{name}.connection.yaml
   - path: workflows/{name}.workflow.yaml
 variables:
   - name: OPEN_METEO_URL

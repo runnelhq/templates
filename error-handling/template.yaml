@@ -2,7 +2,7 @@ id: error-handling
 name: Error handling
 description: A workflow that cleans up on a failure link and reports failed runs through an error workflow (settings.onError).
 kind: solution
-minVersion: v0.1.0-alpha.13
+minVersion: v0.1.0-alpha.23
 files:
   - path: workflows/{name}.workflow.yaml
   - path: workflows/{name}-on-error.workflow.yaml

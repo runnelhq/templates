@@ -7,7 +7,7 @@ file of rejected rows instead of stopping the import.
 
 ## What it creates
 
-- `connections/{name}.yaml` – the database, an SQLite file `data/{name}.db` that is
+- `connections/{name}.connection.yaml` – the database, an SQLite file `data/{name}.db` that is
   created on first use.
 - `workflows/{name}.workflow.yaml` – creates the table `customers` if it is missing and
   runs the pipeline for the file in the parameter `INPUT`; the outputs `WRITTEN` and
@@ -16,12 +16,11 @@ file of rejected rows instead of stopping the import.
   `since`, and writes the rows with `db.upsert` by the key `id`. Rows with errors go to
   `out/{name}-rejected.csv` with the reason in `_error`.
 
-```yaml file=connections/{name}.yaml
+```yaml file=connections/{name}.connection.yaml
 # The database: an SQLite file, created on first use. For PostgreSQL or SQL Server
 # change type and with (host, database, user, password: ${secret:NAME}).
 kind: Connection
 apiVersion: runnel/v1
-name: "{name}"
 description: Database the CSV rows are written to
 type: sqlite
 with:
@@ -34,7 +33,6 @@ with:
 #   runnel run --param INPUT=data/other.csv workflows/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 parameters:
   - name: INPUT
     description: CSV file to import, relative to the project
@@ -68,7 +66,7 @@ actions:
   - id: import
     type: core.run-pipeline
     with:
-      pipeline: pipelines/{name}.pipeline.yaml
+      pipeline: "{name}"
       params:
         INPUT: ${INPUT}
   - id: report
@@ -89,7 +87,6 @@ links:
 # error link to out/{name}-rejected.csv instead of stopping the pipeline.
 kind: Pipeline
 apiVersion: runnel/v1
-name: "{name}"
 parameters:
   - name: INPUT
     description: CSV file to import, relative to the project

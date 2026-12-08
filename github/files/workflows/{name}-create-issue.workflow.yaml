@@ -2,7 +2,6 @@
 #   runnel run --param REPO=owner/name --param TITLE="Import failed" workflows/{name}-create-issue.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}-create-issue"
 parameters:
   - name: REPO
     description: Repository as owner/name

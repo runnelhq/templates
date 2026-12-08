@@ -7,18 +7,17 @@ returns a list of objects.
 
 ## What it creates
 
-- `connections/{name}.yaml` – an `http` connection to the API (`baseUrl`).
+- `connections/{name}.connection.yaml` – an `http` connection to the API (`baseUrl`).
 - `workflows/{name}.workflow.yaml` – reads all pages (`paginate`, here the next page is
   in the header `Link`) and gives the items to the pipeline as records.
 - `pipelines/{name}.pipeline.yaml` – takes the records (`core.from-result`), keeps and
   renames the fields, reads the time as a date and writes `out/{name}.xlsx`.
 
-```yaml file=connections/{name}.yaml
+```yaml file=connections/{name}.connection.yaml
 # The API: here the public GitHub REST API, without sign-in (60 requests per hour).
 # For an API with a key add auth: bearer and token: ${secret:NAME}.
 kind: Connection
 apiVersion: runnel/v1
-name: "{name}"
 description: JSON API the items are read from
 type: http
 with:
@@ -34,7 +33,6 @@ with:
 #   runnel run --param REPO=owner/name workflows/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 parameters:
   - name: REPO
     description: Repository as owner/name
@@ -64,7 +62,7 @@ actions:
   - id: workbook
     type: core.run-pipeline
     with:
-      pipeline: pipelines/{name}.pipeline.yaml
+      pipeline: "{name}"
       records: "{{ results.fetch.output.items }}"
   - id: report
     type: core.log
@@ -83,7 +81,6 @@ links:
 # The header is bold and frozen; the sheet is replaced on every run.
 kind: Pipeline
 apiVersion: runnel/v1
-name: "{name}"
 transforms:
   - id: items
     type: core.from-result

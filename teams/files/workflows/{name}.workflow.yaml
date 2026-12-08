@@ -3,7 +3,6 @@
 #   runnel run --param TITLE="Import done" --param TEXT="1.234 rows" workflows/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 parameters:
   - name: TITLE
     required: true

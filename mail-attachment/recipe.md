@@ -6,19 +6,18 @@ with the reason – so a report that was not sent shows in the run history.
 
 ## What it creates
 
-- `connections/{name}.yaml` – the mail server: host, encryption, sign-in and sender; the
+- `connections/{name}.connection.yaml` – the mail server: host, encryption, sign-in and sender; the
   password is a secret.
 - `workflows/{name}.workflow.yaml` – checks that the file `FILE` exists and sends it to
   `TO` with the subject `SUBJECT`, as text and HTML.
 
-```yaml file=connections/{name}.yaml
+```yaml file=connections/{name}.connection.yaml
 # The mail server: replace host, user and from with your own. For Office 365 use
 # host: smtp.office365.com with auth: oauth2, tenant, clientId and
 # clientSecret: ${secret:NAME}; for a test server on this computer (e.g. Mailpit)
 # host: localhost, port: "1025", tls: none, auth: none.
 kind: Connection
 apiVersion: runnel/v1
-name: "{name}"
 description: Mail server that sends the mails
 type: smtp
 with:
@@ -37,7 +36,6 @@ with:
 #   runnel run --param TO=ops@example.com --param FILE=out/report.csv workflows/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 parameters:
   - name: TO
     description: Recipients, separated by commas

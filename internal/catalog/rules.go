@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"maps"
+	"path"
 	"regexp"
 	"slices"
 	"strings"
@@ -36,15 +37,19 @@ var (
 // value must be a reference ${secret:NAME}.
 var secretKeys = []string{"password", "secret", "token", "apikey", "clientsecret", "passphrase", "privatekey"}
 
-// fileKinds are the kinds a template may create, with the folder they belong in
-// ("" for any) and the suffix of the file name.
-var fileKinds = map[string]struct{ dir, suffix string }{
-	"Workflow":    {"", ".workflow.yaml"},
-	"Pipeline":    {"", ".pipeline.yaml"},
-	"Trigger":     {"triggers/", ""},
-	"Connection":  {"connections/", ""},
-	"Environment": {"environments/", ""},
+// fileKinds are the kinds a template may create, with the ending of their file name:
+// Runnel finds building blocks by the ending and takes their name from the file name
+// (ADR 0032 of Runnel); the folder is free.
+var fileKinds = map[string]string{
+	"Workflow":    ".workflow.yaml",
+	"Pipeline":    ".pipeline.yaml",
+	"Trigger":     ".trigger.yaml",
+	"Connection":  ".connection.yaml",
+	"Environment": ".environment.yaml",
 }
+
+// blockName is the pattern of the name of a building block, taken from its file name.
+var blockName = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
 
 func validID(s string) bool { return idPattern.MatchString(s) }
 
@@ -272,8 +277,8 @@ func ambiguousLines(b []byte) []int {
 	return lines
 }
 
-// yamlFile checks the kind of a YAML file and where it lies, that triggers are off and
-// that credentials are only references to secrets.
+// yamlFile checks the kind of a YAML file against its file name, that it has no field
+// name, that triggers are off and that credentials are only references to secrets.
 func (c *checker) yamlFile(f File, b []byte) {
 	var doc map[string]any
 	if err := yaml.Unmarshal([]byte(Replace(string(b), "check")), &doc); err != nil {
@@ -281,13 +286,19 @@ func (c *checker) yamlFile(f File, b []byte) {
 		return
 	}
 	kind, _ := doc["kind"].(string)
-	rule, ok := fileKinds[kind]
+	suffix, ok := fileKinds[kind]
 	if !ok {
 		c.add(f.Source(), 0, "kind %q: a template creates Workflow, Pipeline, Trigger, Connection or Environment files (not Project or Plugin)", kind)
 		return
 	}
-	if !strings.HasPrefix(f.Path, rule.dir) || !strings.HasSuffix(f.Path, rule.suffix) {
-		c.add(f.Source(), 0, "a %s file belongs in %s*%s", kind, rule.dir, rule.suffix)
+	base := path.Base(Replace(f.Path, "check"))
+	if !strings.HasSuffix(base, suffix) {
+		c.add(f.Source(), 0, "the file name of a %s ends with %s (Runnel finds building blocks by the ending)", kind, suffix)
+	} else if n := strings.TrimSuffix(base, suffix); !blockName.MatchString(n) {
+		c.add(f.Source(), 0, "the name %q (from the file name) must be lowercase letters, digits and -, starting with a letter", n)
+	}
+	if _, ok := doc["name"]; ok {
+		c.add(f.Source(), 0, "remove the field name: the name comes from the file name")
 	}
 	if kind == "Trigger" {
 		if enabled, ok := doc["enabled"].(bool); !ok || enabled {

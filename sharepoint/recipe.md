@@ -7,7 +7,7 @@ and downloading with `saveTo` through
 
 ## What it creates
 
-- `connections/{name}.yaml` – an `http` connection to Microsoft Graph with OAuth2 client
+- `connections/{name}.connection.yaml` – an `http` connection to Microsoft Graph with OAuth2 client
   credentials; Runnel fetches the token and keeps it until shortly before it expires.
 - `workflows/{name}.workflow.yaml` – runs `{name}-file` for each path in the parameter
   `PATHS` (a JSON list), one after the other, and logs the rows written.
@@ -16,12 +16,11 @@ and downloading with `saveTo` through
 - `pipelines/{name}.pipeline.yaml` – appends the rows of one CSV file to `out/{name}.csv`
   and returns them to the workflow.
 
-```yaml file=connections/{name}.yaml
+```yaml file=connections/{name}.connection.yaml
 # Needs an application registered in Microsoft Entra with the application permission
 # Sites.Selected (access granted per site, recommended) or Files.Read.All.
 kind: Connection
 apiVersion: runnel/v1
-name: "{name}"
 description: SharePoint Online over Microsoft Graph
 type: http
 with:
@@ -41,7 +40,6 @@ with:
 #   runnel run -v --param 'PATHS=["Exports/2026/orders-north.zip"]' workflows/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}"
 parameters:
   - name: PATHS
     type: json
@@ -66,7 +64,7 @@ actions:
     type: core.run-workflow
     forEach: "{{ params.PATHS }}"
     with:
-      workflow: workflows/{name}-file.workflow.yaml
+      workflow: "{name}-file"
       params:
         PATH: "{{ row }}"
   - id: report
@@ -87,7 +85,6 @@ links:
 #   runnel run -v --param PATH=Exports/orders-north.zip workflows/{name}-file.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}-file"
 parameters:
   - name: PATH
     description: Path of the ZIP file in the document library, e.g. Exports/orders-north.zip
@@ -117,7 +114,7 @@ actions:
     type: core.run-pipeline
     forEach: "{{ results.unpack.output }}"
     with:
-      pipeline: pipelines/{name}.pipeline.yaml
+      pipeline: "{name}"
       params:
         FILE: "{{ row }}"
 links:
@@ -131,7 +128,6 @@ links:
 # the rows also go back to the workflow (core.to-result).
 kind: Pipeline
 apiVersion: runnel/v1
-name: "{name}"
 parameters:
   - name: FILE
     description: Unpacked CSV file

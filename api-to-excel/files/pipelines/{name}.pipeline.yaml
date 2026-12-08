@@ -3,7 +3,6 @@
 # The header is bold and frozen; the sheet is replaced on every run.
 kind: Pipeline
 apiVersion: runnel/v1
-name: "{name}"
 transforms:
   - id: items
     type: core.from-result

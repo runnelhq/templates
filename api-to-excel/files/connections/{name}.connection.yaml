@@ -2,7 +2,6 @@
 # For an API with a key add auth: bearer and token: ${secret:NAME}.
 kind: Connection
 apiVersion: runnel/v1
-name: "{name}"
 description: JSON API the items are read from
 type: http
 with:

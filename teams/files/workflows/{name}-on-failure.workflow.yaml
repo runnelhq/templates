@@ -2,7 +2,6 @@
 # ends as failed. Replace "work" with your own actions.
 kind: Workflow
 apiVersion: runnel/v1
-name: "{name}-on-failure"
 actions:
   - id: start
     type: core.start
@@ -14,7 +13,7 @@ actions:
   - id: tell-teams
     type: core.run-workflow
     with:
-      workflow: workflows/{name}.workflow.yaml
+      workflow: "{name}"
       params:
         TITLE: "Run {{ run.id }} failed"
         TEXT: "{{ results.work.error }}"

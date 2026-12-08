@@ -2,7 +2,7 @@ id: webhook-github
 name: "Webhook: GitHub"
 description: Receives push events from GitHub, only with a valid signature (HMAC-SHA256), and logs them.
 kind: solution
-minVersion: v0.1.0-alpha.16
+minVersion: v0.1.0-alpha.23
 files:
-  - path: triggers/{name}.yaml
+  - path: triggers/{name}.trigger.yaml
   - path: workflows/{name}.workflow.yaml

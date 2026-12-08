@@ -2,7 +2,7 @@ id: webhook-stripe
 name: "Webhook: Stripe"
 description: Receives payment events from Stripe, only with a valid and recent signature, and logs them.
 kind: solution
-minVersion: v0.1.0-alpha.16
+minVersion: v0.1.0-alpha.23
 files:
-  - path: triggers/{name}.yaml
+  - path: triggers/{name}.trigger.yaml
   - path: workflows/{name}.workflow.yaml

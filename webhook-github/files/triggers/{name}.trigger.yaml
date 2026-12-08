@@ -3,11 +3,10 @@
 # Created switched off: set enabled: true once the secret is set.
 kind: Trigger
 apiVersion: runnel/v1
-name: "{name}"
 description: Push events from GitHub, only with a valid signature
 type: http
 enabled: false
-target: workflows/{name}.workflow.yaml
+workflow: "{name}"
 with:
   method: POST
   path: /hooks/{name}

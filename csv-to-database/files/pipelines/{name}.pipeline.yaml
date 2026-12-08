@@ -4,7 +4,6 @@
 # error link to out/{name}-rejected.csv instead of stopping the pipeline.
 kind: Pipeline
 apiVersion: runnel/v1
-name: "{name}"
 parameters:
   - name: INPUT
     description: CSV file to import, relative to the project
