@@ -10,12 +10,12 @@ in front, time in `X-Slack-Request-Timestamp`).
 
 ## What it creates
 
-- `triggers/{name}.trigger.yaml` – an HTTP trigger on `POST /hooks/{name}` that checks the
+- `{name}/{name}.trigger.yaml` – an HTTP trigger on `POST /hooks/{name}` that checks the
   signature and its time. It is created **switched off** (`enabled: false`).
-- `workflows/{name}.workflow.yaml` – the workflow the trigger starts: it answers the
+- `{name}/{name}.workflow.yaml` – the workflow the trigger starts: it answers the
   check request with the challenge, otherwise `200` at once, and then logs the event.
 
-```yaml file=triggers/{name}.trigger.yaml
+```yaml file={name}/{name}.trigger.yaml
 # Slack signs "v0:<timestamp>:<body>" with HMAC-SHA256 and the signing secret of the app
 # and sends X-Slack-Signature: v0=<hex> and X-Slack-Request-Timestamp. Requests older than
 # maxAge (default 5m) are refused, like those without a valid signature: 401.
@@ -42,8 +42,8 @@ with:
         header: X-Slack-Request-Timestamp
 ```
 
-```yaml file=workflows/{name}.workflow.yaml
-# Started by triggers/{name}.trigger.yaml. When the Request URL is set up, Slack sends
+```yaml file={name}/{name}.workflow.yaml
+# Started by {name}/{name}.trigger.yaml. When the Request URL is set up, Slack sends
 # type url_verification and expects the challenge back; otherwise it gets 200 at once
 # and the workflow goes on with the event (event.type, e.g. app_mention).
 kind: Workflow
@@ -84,7 +84,7 @@ tests.
 
 1. Set the secret: in the editor where the Problems tab asks for it, or with
    `runnel secret set SLACK_SIGNING_SECRET`.
-2. Switch the trigger on: `enabled: true` in `triggers/{name}.trigger.yaml` (or the switch in the
+2. Switch the trigger on: `enabled: true` in `{name}/{name}.trigger.yaml` (or the switch in the
    editor), and start the server.
 3. In the app under *Event Subscriptions*, enter the trigger's address as *Request URL*,
    e.g. `https://runnel.example.com:7301/hooks/{name}`; Slack checks it at once.

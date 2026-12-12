@@ -6,12 +6,12 @@ recipe to try things out. Open-Meteo is free for non-commercial use.
 
 ## What it creates
 
-- `connections/{name}.connection.yaml` – an `http` connection to the API, without sign-in.
-- `workflows/{name}.workflow.yaml` – reads the current weather for the place in the
+- `{name}/{name}.connection.yaml` – an `http` connection to the API, without sign-in.
+- `{name}/{name}.workflow.yaml` – reads the current weather for the place in the
   parameters `LAT`, `LON` and `PLACE` and logs it; the temperature is the output
   `TEMPERATURE`.
 
-```yaml file=connections/{name}.connection.yaml
+```yaml file={name}/{name}.connection.yaml
 kind: Connection
 apiVersion: runnel/v1
 description: Open-Meteo weather API, free without sign-in for non-commercial use
@@ -20,10 +20,10 @@ with:
   baseUrl: ${OPEN_METEO_URL}
 ```
 
-```yaml file=workflows/{name}.workflow.yaml
+```yaml file={name}/{name}.workflow.yaml
 # Reads the current temperature and wind speed for a place.
-#   runnel run workflows/{name}.workflow.yaml
-#   runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München workflows/{name}.workflow.yaml
+#   runnel run {name}/{name}.workflow.yaml
+#   runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München {name}/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -76,8 +76,8 @@ No account or key is needed.
 Run the workflow in the editor, or in the project folder:
 
 ```powershell
-runnel run workflows/{name}.workflow.yaml
-runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München workflows/{name}.workflow.yaml
+runnel run {name}/{name}.workflow.yaml
+runnel run --param LAT=48.14 --param LON=11.58 --param PLACE=München {name}/{name}.workflow.yaml
 ```
 
 The log shows e.g. `Köln: 7.4 °C, wind 12.3 km/h`.

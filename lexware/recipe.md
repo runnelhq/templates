@@ -6,11 +6,11 @@ API's rate limit. Signs in with an API key.
 
 ## What it creates
 
-- `connections/{name}.connection.yaml` – an `http` connection to the API with the key as bearer.
-- `workflows/{name}-contacts.workflow.yaml` – reads all contacts page by page and logs
+- `{name}/{name}.connection.yaml` – an `http` connection to the API with the key as bearer.
+- `{name}/{name}-contacts.workflow.yaml` – reads all contacts page by page and logs
   how many there are; their number is the output `COUNT`.
 
-```yaml file=connections/{name}.connection.yaml
+```yaml file={name}/{name}.connection.yaml
 kind: Connection
 apiVersion: runnel/v1
 description: Lexware Office public API with an API key
@@ -23,11 +23,11 @@ with:
     Accept: application/json
 ```
 
-```yaml file=workflows/{name}-contacts.workflow.yaml
+```yaml file={name}/{name}-contacts.workflow.yaml
 # Reads all contacts page by page (page from 0, up to 250 per page; the list is in
 # "content"). The API allows about 2 requests per second: Runnel waits when it
 # answers 429 with Retry-After, retry repeats the whole request otherwise.
-#   runnel run workflows/{name}-contacts.workflow.yaml
+#   runnel run {name}/{name}-contacts.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 outputs:
@@ -75,7 +75,7 @@ Set the secret in the editor on the connection `{name}`, or with
 Run the workflow in the editor, or in the project folder:
 
 ```powershell
-runnel run workflows/{name}-contacts.workflow.yaml
+runnel run {name}/{name}-contacts.workflow.yaml
 ```
 
 ## Adapt it

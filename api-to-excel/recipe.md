@@ -7,13 +7,13 @@ returns a list of objects.
 
 ## What it creates
 
-- `connections/{name}.connection.yaml` – an `http` connection to the API (`baseUrl`).
-- `workflows/{name}.workflow.yaml` – reads all pages (`paginate`, here the next page is
+- `{name}/{name}.connection.yaml` – an `http` connection to the API (`baseUrl`).
+- `{name}/{name}.workflow.yaml` – reads all pages (`paginate`, here the next page is
   in the header `Link`) and gives the items to the pipeline as records.
-- `pipelines/{name}.pipeline.yaml` – takes the records (`core.from-result`), keeps and
+- `{name}/{name}.pipeline.yaml` – takes the records (`core.from-result`), keeps and
   renames the fields, reads the time as a date and writes `out/{name}.xlsx`.
 
-```yaml file=connections/{name}.connection.yaml
+```yaml file={name}/{name}.connection.yaml
 # The API: here the public GitHub REST API, without sign-in (60 requests per hour).
 # For an API with a key add auth: bearer and token: ${secret:NAME}.
 kind: Connection
@@ -26,11 +26,11 @@ with:
     Accept: application/vnd.github+json
 ```
 
-```yaml file=workflows/{name}.workflow.yaml
+```yaml file={name}/{name}.workflow.yaml
 # Reads all releases of a GitHub repository, page by page (the next page is in the
 # header Link), and gives them to the pipeline, which writes out/{name}.xlsx.
-#   runnel run workflows/{name}.workflow.yaml
-#   runnel run --param REPO=owner/name workflows/{name}.workflow.yaml
+#   runnel run {name}/{name}.workflow.yaml
+#   runnel run --param REPO=owner/name {name}/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -75,7 +75,7 @@ links:
   - { from: workbook, to: report }
 ```
 
-```yaml file=pipelines/{name}.pipeline.yaml
+```yaml file={name}/{name}.pipeline.yaml
 # Receives the items of the API from the workflow (records), keeps and renames the
 # fields for the sheet, reads the time as a date and writes the workbook out/{name}.xlsx.
 # The header is bold and frozen; the sheet is replaced on every run.
@@ -133,8 +133,8 @@ Nothing is needed to try it with GitHub. For your own API:
 Run the workflow in the editor, or in the project folder:
 
 ```powershell
-runnel run workflows/{name}.workflow.yaml
-runnel run --param REPO=owner/name workflows/{name}.workflow.yaml
+runnel run {name}/{name}.workflow.yaml
+runnel run --param REPO=owner/name {name}/{name}.workflow.yaml
 ```
 
 Open `out/{name}.xlsx`: one row per release, the header bold and frozen, `Published` as

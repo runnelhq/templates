@@ -7,16 +7,16 @@ file of rejected rows instead of stopping the import.
 
 ## What it creates
 
-- `connections/{name}.connection.yaml` – the database, an SQLite file `data/{name}.db` that is
+- `{name}/{name}.connection.yaml` – the database, an SQLite file `data/{name}.db` that is
   created on first use.
-- `workflows/{name}.workflow.yaml` – creates the table `customers` if it is missing and
+- `{name}/{name}.workflow.yaml` – creates the table `customers` if it is missing and
   runs the pipeline for the file in the parameter `INPUT`; the outputs `WRITTEN` and
   `REJECTED` count the rows.
-- `pipelines/{name}.pipeline.yaml` – reads the CSV file, converts `id`, `revenue` and
+- `{name}/{name}.pipeline.yaml` – reads the CSV file, converts `id`, `revenue` and
   `since`, and writes the rows with `db.upsert` by the key `id`. Rows with errors go to
   `out/{name}-rejected.csv` with the reason in `_error`.
 
-```yaml file=connections/{name}.connection.yaml
+```yaml file={name}/{name}.connection.yaml
 # The database: an SQLite file, created on first use. For PostgreSQL or SQL Server
 # change type and with (host, database, user, password: ${secret:NAME}).
 kind: Connection
@@ -27,10 +27,10 @@ with:
   path: data/{name}.db
 ```
 
-```yaml file=workflows/{name}.workflow.yaml
+```yaml file={name}/{name}.workflow.yaml
 # Creates the table if it is missing and imports the CSV file INPUT with the pipeline.
-#   runnel run workflows/{name}.workflow.yaml
-#   runnel run --param INPUT=data/other.csv workflows/{name}.workflow.yaml
+#   runnel run {name}/{name}.workflow.yaml
+#   runnel run --param INPUT=data/other.csv {name}/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -80,7 +80,7 @@ links:
   - { from: import, to: report }
 ```
 
-```yaml file=pipelines/{name}.pipeline.yaml
+```yaml file={name}/{name}.pipeline.yaml
 # Reads the CSV file INPUT (separated by ";", values as text), converts the numbers and
 # dates and writes each row into the table customers: a row with the same id is
 # updated, otherwise inserted. A row whose values cannot be converted goes over the
@@ -148,7 +148,7 @@ id;name;email;revenue;since
 Then run the workflow in the editor, or in the project folder:
 
 ```powershell
-runnel run workflows/{name}.workflow.yaml
+runnel run {name}/{name}.workflow.yaml
 ```
 
 The log shows `2 rows written, 1 rejected`; the row of Weber AG is in

@@ -1,0 +1,13 @@
+# Started by {name}/{name}.trigger.yaml: X-Shopify-Topic names the event (e.g. orders/create),
+# request.body is the order.
+kind: Workflow
+apiVersion: runnel/v1
+actions:
+  - id: start
+    type: core.start
+  - id: report
+    type: core.log
+    with:
+      message: "{{ request?.headers?.['X-Shopify-Topic'] ?? 'event' }}: order {{ request?.body?.name ?? '?' }} ({{ request?.body?.id ?? '' }}) over {{ request?.body?.total_price ?? '' }} {{ request?.body?.currency ?? '' }}"
+links:
+  - { from: start, to: report }

@@ -7,16 +7,16 @@ and downloading with `saveTo` through
 
 ## What it creates
 
-- `connections/{name}.connection.yaml` – an `http` connection to Microsoft Graph with OAuth2 client
+- `{name}/{name}.connection.yaml` – an `http` connection to Microsoft Graph with OAuth2 client
   credentials; Runnel fetches the token and keeps it until shortly before it expires.
-- `workflows/{name}.workflow.yaml` – runs `{name}-file` for each path in the parameter
+- `{name}/{name}.workflow.yaml` – runs `{name}-file` for each path in the parameter
   `PATHS` (a JSON list), one after the other, and logs the rows written.
-- `workflows/{name}-file.workflow.yaml` – downloads one ZIP file to `inbox/{name}/`,
+- `{name}/{name}-file.workflow.yaml` – downloads one ZIP file to `inbox/{name}/`,
   unpacks its CSV files and reads each of them with the pipeline.
-- `pipelines/{name}.pipeline.yaml` – appends the rows of one CSV file to `out/{name}.csv`
+- `{name}/{name}.pipeline.yaml` – appends the rows of one CSV file to `out/{name}.csv`
   and returns them to the workflow.
 
-```yaml file=connections/{name}.connection.yaml
+```yaml file={name}/{name}.connection.yaml
 # Needs an application registered in Microsoft Entra with the application permission
 # Sites.Selected (access granted per site, recommended) or Files.Read.All.
 kind: Connection
@@ -32,12 +32,12 @@ with:
   scope: https://graph.microsoft.com/.default
 ```
 
-```yaml file=workflows/{name}.workflow.yaml
+```yaml file={name}/{name}.workflow.yaml
 # Downloads ZIP files from several SharePoint Online paths, unpacks them and reads the
 # CSV files they hold: one run of {name}-file.workflow.yaml per path (forEach),
 # one after the other, since all of them append to out/{name}.csv.
-#   runnel run -v workflows/{name}.workflow.yaml
-#   runnel run -v --param 'PATHS=["Exports/2026/orders-north.zip"]' workflows/{name}.workflow.yaml
+#   runnel run -v {name}/{name}.workflow.yaml
+#   runnel run -v --param 'PATHS=["Exports/2026/orders-north.zip"]' {name}/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -78,11 +78,11 @@ links:
   - { from: files, to: report }
 ```
 
-```yaml file=workflows/{name}-file.workflow.yaml
+```yaml file={name}/{name}-file.workflow.yaml
 # One ZIP file from SharePoint Online, called by {name}.workflow.yaml:
 # download it with http.request and saveTo (Graph answers /content with a redirect to the
 # download; the token does not go along), unpack the CSV files, read each of them.
-#   runnel run -v --param PATH=Exports/orders-north.zip workflows/{name}-file.workflow.yaml
+#   runnel run -v --param PATH=Exports/orders-north.zip {name}/{name}-file.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -123,7 +123,7 @@ links:
   - { from: unpack, to: read }
 ```
 
-```yaml file=pipelines/{name}.pipeline.yaml
+```yaml file={name}/{name}.pipeline.yaml
 # Reads one CSV file of a ZIP from SharePoint and appends its rows to out/{name}.csv;
 # the rows also go back to the workflow (core.to-result).
 kind: Pipeline
@@ -178,7 +178,7 @@ to another host. `saveTo` writes the response straight into a file; its path is 
 Run the workflow in the editor with your paths in `PATHS`, or in the project folder:
 
 ```powershell
-runnel run -v --param 'PATHS=["Exports/2026/orders-north.zip"]' workflows/{name}.workflow.yaml
+runnel run -v --param 'PATHS=["Exports/2026/orders-north.zip"]' {name}/{name}.workflow.yaml
 ```
 
 The rows of all CSV files are in `out/{name}.csv`; the output `ROWS` counts them.

@@ -6,15 +6,15 @@ output step, so a copied pair of steps writes its own file without changing the 
 
 ## What it creates
 
-- `connections/{name}.connection.yaml` – the database, an SQLite file `data/{name}.db`.
-- `pipelines/{name}.pipeline.yaml` – reads the tables `customers` and `orders` and
+- `{name}/{name}.connection.yaml` – the database, an SQLite file `data/{name}.db`.
+- `{name}/{name}.pipeline.yaml` – reads the tables `customers` and `orders` and
   writes `out/{name}/customers.csv` and `out/{name}/orders.csv`.
-- `workflows/{name}.workflow.yaml` – creates the folder `out/{name}` and runs the
+- `{name}/{name}.workflow.yaml` – creates the folder `out/{name}` and runs the
   pipeline; the outputs count the rows of each file.
-- `workflows/{name}-sample.workflow.yaml` – creates both tables with a few rows, to try
+- `{name}/{name}-sample.workflow.yaml` – creates both tables with a few rows, to try
   the export; not needed with a database of your own.
 
-```yaml file=connections/{name}.connection.yaml
+```yaml file={name}/{name}.connection.yaml
 # The database: an SQLite file, created on first use. For PostgreSQL or SQL Server
 # change type and with (host, database, user, password: ${secret:NAME}).
 kind: Connection
@@ -25,7 +25,7 @@ with:
   path: data/{name}.db
 ```
 
-```yaml file=pipelines/{name}.pipeline.yaml
+```yaml file={name}/{name}.pipeline.yaml
 # Exports two tables. Each output writes to out/{name}/<its id>.csv: the path is the same
 # in both, {{ transform.id }} gives the id of the output step. For another table copy a
 # pair of steps and give the output the name of the file as id.
@@ -57,9 +57,9 @@ links:
   - { from: read-orders, to: orders }
 ```
 
-```yaml file=workflows/{name}.workflow.yaml
+```yaml file={name}/{name}.workflow.yaml
 # Creates the folder out/{name} and exports the tables with the pipeline.
-#   runnel run workflows/{name}.workflow.yaml
+#   runnel run {name}/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 outputs:
@@ -90,10 +90,10 @@ links:
   - { from: export, to: report }
 ```
 
-```yaml file=workflows/{name}-sample.workflow.yaml
+```yaml file={name}/{name}-sample.workflow.yaml
 # Creates the tables customers and orders with a few rows to try the export; running it
 # again changes nothing. Not needed with a database of your own.
-#   runnel run workflows/{name}-sample.workflow.yaml
+#   runnel run {name}/{name}-sample.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 actions:
@@ -143,8 +143,8 @@ Nothing is needed to try it. For your own data:
 Run the sample once, then the export, in the editor or in the project folder:
 
 ```powershell
-runnel run workflows/{name}-sample.workflow.yaml
-runnel run workflows/{name}.workflow.yaml
+runnel run {name}/{name}-sample.workflow.yaml
+runnel run {name}/{name}.workflow.yaml
 ```
 
 `out/{name}/customers.csv` has 3 customers, `out/{name}/orders.csv` 3 orders.

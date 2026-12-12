@@ -34,6 +34,13 @@ const (
 // Placeholder is replaced by the name the user chooses when creating a template.
 const Placeholder = "{name}"
 
+// SolutionDir is the folder a solution creates all its files in, except scripts.
+const SolutionDir = Placeholder + "/"
+
+// ScriptsDir is the folder of the project from which core.script loads modules; .js
+// files of a template lie below it.
+const ScriptsDir = "scripts/"
+
 // reserved are the top-level folders of the repository that are not templates (bin
 // holds the Runnel binaries for the checks and is not committed).
 var reserved = []string{"bin", "cmd", "internal"}
@@ -52,7 +59,7 @@ type Template struct {
 	Dir    string `yaml:"-"`
 	Folder string `yaml:"-"`
 	// Content holds every file of the folder by its path relative to Dir (slashes),
-	// e.g. "template.yaml", "recipe.md", "files/workflows/{name}.workflow.yaml".
+	// e.g. "template.yaml", "recipe.md", "files/{name}/{name}.workflow.yaml".
 	Content map[string][]byte `yaml:"-"`
 }
 

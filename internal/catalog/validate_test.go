@@ -17,12 +17,12 @@ case "$1" in
 version) echo v0.1.0-alpha.17 ;;
 catalog) echo '{"connectionTypes":[{"type":"http","schema":{"properties":{"token":{"type":"string","format":"runnel-secret"},"headers":{"type":"object","format":"runnel-secret"}}}}]}' ;;
 validate)
-  for f in triggers/first.trigger.yaml triggers/second-one.trigger.yaml workflows/first.workflow.yaml workflows/second-one.workflow.yaml; do
+  for f in first/first.trigger.yaml second-one/second-one.trigger.yaml first/first.workflow.yaml second-one/second-one.workflow.yaml; do
     [ -f "$f" ] || { echo "$f: error: missing"; exit 1; }
   done
-  [ "$HOOK_SECRET" = "placeholder-for-validate" ] || { echo "triggers/first.trigger.yaml:1:1: error: secret HOOK_SECRET is not set"; exit 1; }
+  [ "$HOOK_SECRET" = "placeholder-for-validate" ] || { echo "first/first.trigger.yaml:1:1: error: secret HOOK_SECRET is not set"; exit 1; }
   grep -q '^  URL: https://example.com/$' project.yaml || { echo "project.yaml: error: no URL"; exit 1; }
-  grep -q 'FAIL_HERE' workflows/first.workflow.yaml && { echo "workflows/first.workflow.yaml:3:1: error: invalid"; exit 1; }
+  grep -q 'FAIL_HERE' first/first.workflow.yaml && { echo "first/first.workflow.yaml:3:1: error: invalid"; exit 1; }
   exit 0 ;;
 *) exit 2 ;;
 esac
@@ -64,9 +64,9 @@ func TestValidate(t *testing.T) {
 		t.Fatalf("problems: %v", problems)
 	}
 
-	tpl.Content["files/workflows/{name}.workflow.yaml"] = append(tpl.Content["files/workflows/{name}.workflow.yaml"], []byte("# FAIL_HERE\n")...)
+	tpl.Content["files/{name}/{name}.workflow.yaml"] = append(tpl.Content["files/{name}/{name}.workflow.yaml"], []byte("# FAIL_HERE\n")...)
 	problems := r.Validate(context.Background(), tpl)
-	if len(problems) != 1 || !strings.Contains(problems[0].Text, "workflows/first.workflow.yaml:3:1: error: invalid") {
+	if len(problems) != 1 || !strings.Contains(problems[0].Text, "first/first.workflow.yaml:3:1: error: invalid") {
 		t.Fatalf("want the error of validate, got %v", problems)
 	}
 
@@ -80,8 +80,8 @@ func TestValidateConnectionSecrets(t *testing.T) {
 	r, _ := newFake(t)
 	f := goodFiles()
 	conn := "kind: Connection\napiVersion: runnel/v1\ntype: http\nwith:\n  baseUrl: ${URL}\n  auth: bearer\n  token: ${env:TOKEN}\n  headers:\n    Accept: application/json\n"
-	f["files/connections/{name}.connection.yaml"] = conn
-	f["template.yaml"] = strings.Replace(f["template.yaml"], "variables:", "  - path: connections/{name}.connection.yaml\nvariables:", 1)
+	f["files/{name}/{name}.connection.yaml"] = conn
+	f["template.yaml"] = strings.Replace(f["template.yaml"], "variables:", "  - path: \"{name}/{name}.connection.yaml\"\nvariables:", 1)
 	rp, err := Load(writeRepo(t, map[string]map[string]string{"demo": f}))
 	if err != nil {
 		t.Fatal(err)

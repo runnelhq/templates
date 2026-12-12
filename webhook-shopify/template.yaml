@@ -4,5 +4,5 @@ description: Receives order events from a Shopify store, only with a valid signa
 kind: solution
 minVersion: v0.1.0-alpha.23
 files:
-  - path: triggers/{name}.trigger.yaml
-  - path: workflows/{name}.workflow.yaml
+  - path: "{name}/{name}.trigger.yaml"
+  - path: "{name}/{name}.workflow.yaml"

@@ -4,9 +4,9 @@ description: Posts a message as a card to a Teams channel through a workflow web
 kind: solution
 minVersion: v0.1.0-alpha.23
 files:
-  - path: connections/{name}.connection.yaml
-  - path: workflows/{name}.workflow.yaml
-  - path: workflows/{name}-on-failure.workflow.yaml
+  - path: "{name}/{name}.connection.yaml"
+  - path: "{name}/{name}.workflow.yaml"
+  - path: "{name}/{name}-on-failure.workflow.yaml"
 variables:
   - name: TEAMS_URL
     description: Webhook address from Teams without the part "&sig=…"

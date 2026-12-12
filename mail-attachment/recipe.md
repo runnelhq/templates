@@ -6,12 +6,12 @@ with the reason – so a report that was not sent shows in the run history.
 
 ## What it creates
 
-- `connections/{name}.connection.yaml` – the mail server: host, encryption, sign-in and sender; the
+- `{name}/{name}.connection.yaml` – the mail server: host, encryption, sign-in and sender; the
   password is a secret.
-- `workflows/{name}.workflow.yaml` – checks that the file `FILE` exists and sends it to
+- `{name}/{name}.workflow.yaml` – checks that the file `FILE` exists and sends it to
   `TO` with the subject `SUBJECT`, as text and HTML.
 
-```yaml file=connections/{name}.connection.yaml
+```yaml file={name}/{name}.connection.yaml
 # The mail server: replace host, user and from with your own. For Office 365 use
 # host: smtp.office365.com with auth: oauth2, tenant, clientId and
 # clientSecret: ${secret:NAME}; for a test server on this computer (e.g. Mailpit)
@@ -30,10 +30,10 @@ with:
   timeout: 30s
 ```
 
-```yaml file=workflows/{name}.workflow.yaml
+```yaml file={name}/{name}.workflow.yaml
 # Sends the file FILE as an attachment to TO. If the file is missing (file.exists fails),
 # or the mail server refuses the mail, the run fails with the reason.
-#   runnel run --param TO=ops@example.com --param FILE=out/report.csv workflows/{name}.workflow.yaml
+#   runnel run --param TO=ops@example.com --param FILE=out/report.csv {name}/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -114,7 +114,7 @@ With a test server on this computer, e.g. [Mailpit](https://mailpit.axllent.org)
 remove `user` and `password`). Then send any file of the project:
 
 ```powershell
-runnel run --param FILE=project.yaml workflows/{name}.workflow.yaml
+runnel run --param FILE=project.yaml {name}/{name}.workflow.yaml
 ```
 
 The mail with `project.yaml` attached appears at `http://localhost:8025`. Without the

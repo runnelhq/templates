@@ -4,5 +4,5 @@ description: Receives events of a Slack app, only with a valid and recent signat
 kind: solution
 minVersion: v0.1.0-alpha.23
 files:
-  - path: triggers/{name}.trigger.yaml
-  - path: workflows/{name}.workflow.yaml
+  - path: "{name}/{name}.trigger.yaml"
+  - path: "{name}/{name}.workflow.yaml"

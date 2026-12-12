@@ -4,9 +4,9 @@ description: Reads all contacts from the HubSpot CRM with its cursor and creates
 kind: solution
 minVersion: v0.1.0-alpha.23
 files:
-  - path: connections/{name}.connection.yaml
-  - path: workflows/{name}-contacts.workflow.yaml
-  - path: workflows/{name}-create-contact.workflow.yaml
+  - path: "{name}/{name}.connection.yaml"
+  - path: "{name}/{name}-contacts.workflow.yaml"
+  - path: "{name}/{name}-create-contact.workflow.yaml"
 variables:
   - name: HUBSPOT_URL
     description: Base address of the HubSpot API

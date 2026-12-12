@@ -4,6 +4,6 @@ description: Reads a CSV file, converts numbers and dates and inserts or updates
 kind: solution
 minVersion: v0.1.0-alpha.23
 files:
-  - path: connections/{name}.connection.yaml
-  - path: workflows/{name}.workflow.yaml
-  - path: pipelines/{name}.pipeline.yaml
+  - path: "{name}/{name}.connection.yaml"
+  - path: "{name}/{name}.workflow.yaml"
+  - path: "{name}/{name}.pipeline.yaml"
