@@ -9,12 +9,12 @@ the settings that match Stripe's
 
 ## What it creates
 
-- `triggers/{name}.trigger.yaml` – an HTTP trigger on `POST /hooks/{name}` that checks the
+- `{name}/{name}.trigger.yaml` – an HTTP trigger on `POST /hooks/{name}` that checks the
   signature and its time. It is created **switched off** (`enabled: false`).
-- `workflows/{name}.workflow.yaml` – the workflow the trigger starts; it logs the event
+- `{name}/{name}.workflow.yaml` – the workflow the trigger starts; it logs the event
   and the object it is about.
 
-```yaml file=triggers/{name}.trigger.yaml
+```yaml file={name}/{name}.trigger.yaml
 # Stripe sends Stripe-Signature: t=<unix seconds>,v1=<hex>[,v1=…]. It signs
 # "<t>.<body>" with HMAC-SHA256 and the signing secret of the endpoint. Requests older
 # than maxAge (default 5m) are refused, like those without a valid signature: 401.
@@ -38,8 +38,8 @@ with:
         key: t
 ```
 
-```yaml file=workflows/{name}.workflow.yaml
-# Started by triggers/{name}.trigger.yaml: request.body is the event; type names it
+```yaml file={name}/{name}.workflow.yaml
+# Started by {name}/{name}.trigger.yaml: request.body is the event; type names it
 # (e.g. payment_intent.succeeded), data.object the object it is about.
 kind: Workflow
 apiVersion: runnel/v1
@@ -68,7 +68,7 @@ takes the time from the same header. Runnel refuses calls more than `maxAge` (de
    `https://runnel.example.com:7301/hooks/{name}`, and the events you need.
 2. Set the secret: in the editor where the Problems tab asks for it, or with
    `runnel secret set STRIPE_WEBHOOK_SECRET`.
-3. Switch the trigger on: `enabled: true` in `triggers/{name}.trigger.yaml` (or the switch in the
+3. Switch the trigger on: `enabled: true` in `{name}/{name}.trigger.yaml` (or the switch in the
    editor).
 
 ## Try it

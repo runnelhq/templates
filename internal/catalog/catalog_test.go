@@ -41,18 +41,18 @@ description: A demo template.
 kind: solution
 minVersion: v0.1.0-alpha.17
 files:
-  - path: triggers/{name}.trigger.yaml
-  - path: workflows/{name}.workflow.yaml
+  - path: "{name}/{name}.trigger.yaml"
+  - path: "{name}/{name}.workflow.yaml"
 variables:
   - name: URL
     description: An address
     default: https://example.com/
 `,
-		"recipe.md": "# Demo\n\nIntro.\n\n## What it creates\n\n```yaml file=triggers/{name}.trigger.yaml\n" + trigger +
-			"```\n\n```yaml file=workflows/{name}.workflow.yaml\n" + workflow +
+		"recipe.md": "# Demo\n\nIntro.\n\n## What it creates\n\n```yaml file={name}/{name}.trigger.yaml\n" + trigger +
+			"```\n\n```yaml file={name}/{name}.workflow.yaml\n" + workflow +
 			"```\n\n## Setup\n\nSet the secret.\n\n## Try it\n\n```bash\ncurl -X POST http://127.0.0.1:7301/hooks/{name}\n```\n",
-		"files/triggers/{name}.trigger.yaml":   trigger,
-		"files/workflows/{name}.workflow.yaml": workflow,
+		"files/{name}/{name}.trigger.yaml":  trigger,
+		"files/{name}/{name}.workflow.yaml": workflow,
 	}
 }
 
@@ -109,10 +109,10 @@ func TestCheckRejects(t *testing.T) {
 		}, "must be a reference ${secret:NAME}"},
 		{"recipe differs", func(f map[string]string) {
 			f["recipe.md"] = strings.Replace(f["recipe.md"], "type: core.log", "type: core.dummy", 1)
-		}, "the block for workflows/{name}.workflow.yaml differs"},
+		}, "the block for {name}/{name}.workflow.yaml differs"},
 		{"file not in recipe", func(f map[string]string) {
-			f["recipe.md"] = strings.Replace(f["recipe.md"], "```yaml file=triggers/{name}.trigger.yaml", "```text", 1)
-		}, "file triggers/{name}.trigger.yaml is not shown"},
+			f["recipe.md"] = strings.Replace(f["recipe.md"], "```yaml file={name}/{name}.trigger.yaml", "```text", 1)
+		}, "file {name}/{name}.trigger.yaml is not shown"},
 		{"yaml block without file", func(f map[string]string) {
 			f["recipe.md"] += "\n```yaml\nkey: value\n```\n"
 		}, "add file=<path>"},
@@ -126,10 +126,10 @@ func TestCheckRejects(t *testing.T) {
 			f["recipe.md"] += "\n```bash\necho\n"
 		}, "code block is not closed"},
 		{"file not listed", func(f map[string]string) {
-			f["files/workflows/{name}-more.workflow.yaml"] = f["files/workflows/{name}.workflow.yaml"]
+			f["files/{name}/{name}-more.workflow.yaml"] = f["files/{name}/{name}.workflow.yaml"]
 		}, "file is not listed in template.yaml"},
 		{"listed file missing", func(f map[string]string) {
-			delete(f, "files/triggers/{name}.trigger.yaml")
+			delete(f, "files/{name}/{name}.trigger.yaml")
 		}, "does not exist"},
 		{"other file in folder", func(f map[string]string) {
 			f["README.md"] = "# x\n"
@@ -156,7 +156,7 @@ func TestCheckRejects(t *testing.T) {
 			replaceAll(f, "  - name: URL\n", "  - name: url\n")
 		}, `variable "url"`},
 		{"CRLF", func(f map[string]string) {
-			f["files/workflows/{name}.workflow.yaml"] = strings.ReplaceAll(f["files/workflows/{name}.workflow.yaml"], "\n", "\r\n")
+			f["files/{name}/{name}.workflow.yaml"] = strings.ReplaceAll(f["files/{name}/{name}.workflow.yaml"], "\n", "\r\n")
 		}, "line ends must be LF"},
 		{"byte order mark", func(f map[string]string) {
 			f["recipe.md"] = "\uFEFF" + f["recipe.md"]
@@ -171,19 +171,23 @@ func TestCheckRejects(t *testing.T) {
 			replaceAll(f, "kind: Workflow", "kind: Project")
 		}, `kind "Project"`},
 		{"trigger without its ending", func(f map[string]string) {
-			move(f, "triggers/{name}.trigger.yaml", "triggers/{name}.yaml")
+			move(f, "{name}/{name}.trigger.yaml", "{name}/{name}.yaml")
 		}, "the file name of a Trigger ends with .trigger.yaml"},
 		{"kind and ending differ", func(f map[string]string) {
-			move(f, "triggers/{name}.trigger.yaml", "triggers/{name}.workflow.yaml")
+			move(f, "{name}/{name}.trigger.yaml", "{name}/{name}.workflow.yaml")
 		}, "the file name of a Trigger ends with .trigger.yaml"},
 		{"invalid name", func(f map[string]string) {
-			move(f, "triggers/{name}.trigger.yaml", "triggers/{name}_hook.trigger.yaml")
+			move(f, "{name}/{name}.trigger.yaml", "{name}/{name}_hook.trigger.yaml")
 		}, `the name "check_hook" (from the file name) must be`},
+		{"solution file outside its folder", func(f map[string]string) {
+			move(f, "{name}/{name}.trigger.yaml", "triggers/{name}.trigger.yaml")
+			replaceAll(f, "- path: \"triggers/{name}.trigger.yaml\"", "- path: triggers/{name}.trigger.yaml")
+		}, "triggers/{name}.trigger.yaml: a solution creates its files in the folder {name}/ (scripts below scripts/)"},
 		{"field name", func(f map[string]string) {
 			replaceAll(f, "type: http\n", "name: \"{name}\"\ntype: http\n")
 		}, "remove the field name"},
 		{"file too large", func(f map[string]string) {
-			f["files/workflows/{name}.workflow.yaml"] += "# " + strings.Repeat("x", MaxFileBytes) + "\n"
+			f["files/{name}/{name}.workflow.yaml"] += "# " + strings.Repeat("x", MaxFileBytes) + "\n"
 		}, "at most 1048576 per file"},
 	}
 	for _, tt := range tests {
@@ -229,11 +233,22 @@ func replaceAll(f map[string]string, old, new string) {
 	}
 }
 
-func TestCheckFolderIsFree(t *testing.T) {
+func TestCheckScriptOfSolution(t *testing.T) {
 	f := goodFiles()
-	move(f, "triggers/{name}.trigger.yaml", "hooks/{name}-hook.trigger.yaml")
+	script := "module.exports = { twice: (x) => 2 * x };\n"
+	f["files/scripts/{name}.js"] = script
+	f["template.yaml"] = strings.Replace(f["template.yaml"], "variables:", "  - path: scripts/{name}.js\nvariables:", 1)
+	f["recipe.md"] = strings.Replace(f["recipe.md"], "## Setup", "```js file=scripts/{name}.js\n"+script+"```\n\n## Setup", 1)
 	if problems := loadOne(t, f); len(problems) > 0 {
-		t.Fatalf("a trigger outside triggers/ is allowed, got %v", problems)
+		t.Fatalf("a script below scripts/ is allowed, got %v", problems)
+	}
+}
+
+func TestCheckSubfolderOfSolution(t *testing.T) {
+	f := goodFiles()
+	move(f, "{name}/{name}.trigger.yaml", "{name}/hooks/{name}-hook.trigger.yaml")
+	if problems := loadOne(t, f); len(problems) > 0 {
+		t.Fatalf("a subfolder of {name}/ is allowed, got %v", problems)
 	}
 }
 
@@ -322,7 +337,7 @@ func TestRender(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if files[0].Path != "triggers/orders.trigger.yaml" || !strings.Contains(string(files[0].Content), "path: /hooks/orders") {
+	if files[0].Path != "orders/orders.trigger.yaml" || !strings.Contains(string(files[0].Content), "path: /hooks/orders") {
 		t.Fatalf("unexpected rendering: %s\n%s", files[0].Path, files[0].Content)
 	}
 	if !strings.Contains(string(files[1].Content), "{{ request?.body?.name ?? 'none' }}") {
@@ -405,7 +420,7 @@ func TestIndex(t *testing.T) {
 	for _, f := range idx.Templates[1].Files {
 		paths = append(paths, f.Path)
 	}
-	want := "template.yaml recipe.md files/triggers/{name}.trigger.yaml files/workflows/{name}.workflow.yaml"
+	want := "template.yaml recipe.md files/{name}/{name}.trigger.yaml files/{name}/{name}.workflow.yaml"
 	if strings.Join(paths, " ") != want {
 		t.Fatalf("paths = %v, want %s", paths, want)
 	}

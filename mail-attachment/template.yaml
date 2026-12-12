@@ -4,5 +4,5 @@ description: Sends a file as an attachment through a mail server (SMTP) and stop
 kind: solution
 minVersion: v0.1.0-alpha.23
 files:
-  - path: connections/{name}.connection.yaml
-  - path: workflows/{name}.workflow.yaml
+  - path: "{name}/{name}.connection.yaml"
+  - path: "{name}/{name}.workflow.yaml"

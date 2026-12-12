@@ -9,12 +9,12 @@ settings that match Shopify's
 
 ## What it creates
 
-- `triggers/{name}.trigger.yaml` – an HTTP trigger on `POST /hooks/{name}` that checks the
+- `{name}/{name}.trigger.yaml` – an HTTP trigger on `POST /hooks/{name}` that checks the
   signature. It is created **switched off** (`enabled: false`).
-- `workflows/{name}.workflow.yaml` – the workflow the trigger starts; it logs the topic
+- `{name}/{name}.workflow.yaml` – the workflow the trigger starts; it logs the topic
   and the order.
 
-```yaml file=triggers/{name}.trigger.yaml
+```yaml file={name}/{name}.trigger.yaml
 # Shopify signs the raw body with HMAC-SHA256 and sends the signature in base64
 # in X-Shopify-Hmac-Sha256. Without a valid signature the answer is 401.
 # Created switched off: set enabled: true once the secret is set.
@@ -34,8 +34,8 @@ with:
       encoding: base64
 ```
 
-```yaml file=workflows/{name}.workflow.yaml
-# Started by triggers/{name}.trigger.yaml: X-Shopify-Topic names the event (e.g. orders/create),
+```yaml file={name}/{name}.workflow.yaml
+# Started by {name}/{name}.trigger.yaml: X-Shopify-Topic names the event (e.g. orders/create),
 # request.body is the order.
 kind: Workflow
 apiVersion: runnel/v1
@@ -63,7 +63,7 @@ trigger answers `202` at once (`response: accepted`, the default).
    `runnel secret set SHOPIFY_WEBHOOK_SECRET`.
 2. In Shopify, create the webhook (e.g. topic *Order creation*, format JSON) with the
    trigger's address, e.g. `https://runnel.example.com:7301/hooks/{name}`.
-3. Switch the trigger on: `enabled: true` in `triggers/{name}.trigger.yaml` (or the switch in the
+3. Switch the trigger on: `enabled: true` in `{name}/{name}.trigger.yaml` (or the switch in the
    editor).
 
 ## Try it

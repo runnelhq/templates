@@ -6,13 +6,13 @@ workflow `{name}` acts as a connector: other workflows call it, e.g. on a failur
 
 ## What it creates
 
-- `connections/{name}.connection.yaml` – an `http` connection that adds the signature `sig` of the
+- `{name}/{name}.connection.yaml` – an `http` connection that adds the signature `sig` of the
   webhook address as a secret.
-- `workflows/{name}.workflow.yaml` – posts a card with the parameters `TITLE` and `TEXT`.
-- `workflows/{name}-on-failure.workflow.yaml` – an example of a caller: when its step
+- `{name}/{name}.workflow.yaml` – posts a card with the parameters `TITLE` and `TEXT`.
+- `{name}/{name}-on-failure.workflow.yaml` – an example of a caller: when its step
   `work` fails, the channel gets a message and the run still ends as failed.
 
-```yaml file=connections/{name}.connection.yaml
+```yaml file={name}/{name}.connection.yaml
 # The webhook address of a Teams channel; the signature sig is a secret.
 kind: Connection
 apiVersion: runnel/v1
@@ -26,10 +26,10 @@ with:
   apiKey: ${secret:TEAMS_SIG}
 ```
 
-```yaml file=workflows/{name}.workflow.yaml
+```yaml file={name}/{name}.workflow.yaml
 # Posts a card with a title and a text to the channel. Other workflows call it with
 # core.run-workflow, e.g. on a failure link (see {name}-on-failure.workflow.yaml).
-#   runnel run --param TITLE="Import done" --param TEXT="1.234 rows" workflows/{name}.workflow.yaml
+#   runnel run --param TITLE="Import done" --param TEXT="1.234 rows" {name}/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -62,7 +62,7 @@ links:
   - { from: start, to: post }
 ```
 
-```yaml file=workflows/{name}-on-failure.workflow.yaml
+```yaml file={name}/{name}-on-failure.workflow.yaml
 # Example of a caller: if "work" fails, the channel gets a message, and the run still
 # ends as failed. Replace "work" with your own actions.
 kind: Workflow
@@ -115,15 +115,15 @@ That is why it is a secret in the connection, not in the workflow.
 Run the workflow in the editor with the parameter `TITLE`, or in the project folder:
 
 ```powershell
-runnel run --param TITLE="Import done" --param TEXT="1.234 rows" workflows/{name}.workflow.yaml
+runnel run --param TITLE="Import done" --param TEXT="1.234 rows" {name}/{name}.workflow.yaml
 ```
 
-The card appears in the channel. `workflows/{name}-on-failure.workflow.yaml` sends
+The card appears in the channel. `{name}/{name}-on-failure.workflow.yaml` sends
 “Run … failed” and ends as failed.
 
 ## Adapt it
 
 - The card is an [Adaptive Card](https://adaptivecards.io/designer/); add elements under
   `content.body`. A message may be at most 28 KB.
-- To report failed runs of the whole project, call `workflows/{name}.workflow.yaml` from
+- To report failed runs of the whole project, call `{name}/{name}.workflow.yaml` from
   the error workflow in `settings.onError` (see the template “Error handling”).

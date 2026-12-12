@@ -232,7 +232,7 @@ func CheckPath(p string) error {
 	switch ext(p) {
 	case ".yaml", ".yml", ".md":
 	case ".js":
-		if !strings.HasPrefix(p, "scripts/") {
+		if !strings.HasPrefix(p, ScriptsDir) {
 			return fmt.Errorf("path %q: .js files only below scripts/", p)
 		}
 	default:
@@ -349,6 +349,13 @@ func (c *checker) kind() {
 	case KindSolution:
 		if len(files) < 2 {
 			c.add(TemplateFile, 0, "kind solution creates two or more files; use workflow or pipeline for one")
+		}
+		// All files of a solution lie in one folder, so that it can be found, moved
+		// and removed as a whole; only scripts must be below scripts/ (ADR 0028 of Runnel).
+		for _, f := range files {
+			if !strings.HasPrefix(f.Path, SolutionDir) && !strings.HasPrefix(f.Path, ScriptsDir) {
+				c.add(TemplateFile, 0, "%s: a solution creates its files in the folder %s (scripts below %s)", f.Path, SolutionDir, ScriptsDir)
+			}
 		}
 	}
 }

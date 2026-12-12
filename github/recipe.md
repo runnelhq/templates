@@ -6,13 +6,13 @@ e.g. when a nightly import fails. Signs in with a personal access token.
 
 ## What it creates
 
-- `connections/{name}.connection.yaml` – an `http` connection to the API with the token as bearer.
-- `workflows/{name}-open-issues.workflow.yaml` – reads all open issues of the repository
+- `{name}/{name}.connection.yaml` – an `http` connection to the API with the token as bearer.
+- `{name}/{name}-open-issues.workflow.yaml` – reads all open issues of the repository
   `REPO` and logs them; their number is the output `COUNT`.
-- `workflows/{name}-create-issue.workflow.yaml` – creates an issue with `TITLE` and
+- `{name}/{name}-create-issue.workflow.yaml` – creates an issue with `TITLE` and
   `BODY`; a connector for other workflows, with `NUMBER` and `URL` as outputs.
 
-```yaml file=connections/{name}.connection.yaml
+```yaml file={name}/{name}.connection.yaml
 kind: Connection
 apiVersion: runnel/v1
 description: GitHub REST API with a token
@@ -26,10 +26,10 @@ with:
     X-GitHub-Api-Version: "2022-11-28"
 ```
 
-```yaml file=workflows/{name}-open-issues.workflow.yaml
+```yaml file={name}/{name}-open-issues.workflow.yaml
 # Reads all open issues of a repository, page by page (GitHub names the next page in
 # the header Link), and logs them.
-#   runnel run --param REPO=owner/name workflows/{name}-open-issues.workflow.yaml
+#   runnel run --param REPO=owner/name {name}/{name}-open-issues.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -65,9 +65,9 @@ links:
   - { from: fetch, to: report, when: "{{ results.fetch.output.count > 0 }}" }
 ```
 
-```yaml file=workflows/{name}-create-issue.workflow.yaml
+```yaml file={name}/{name}-create-issue.workflow.yaml
 # Creates an issue; other workflows call it with core.run-workflow.
-#   runnel run --param REPO=owner/name --param TITLE="Import failed" workflows/{name}-create-issue.workflow.yaml
+#   runnel run --param REPO=owner/name --param TITLE="Import failed" {name}/{name}-create-issue.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -117,8 +117,8 @@ Set the secret in the editor on the connection `{name}`, or with
 Run the workflows in the editor with the parameter `REPO`, or in the project folder:
 
 ```powershell
-runnel run --param REPO=owner/name workflows/{name}-open-issues.workflow.yaml
-runnel run --param REPO=owner/name --param TITLE="Import failed" workflows/{name}-create-issue.workflow.yaml
+runnel run --param REPO=owner/name {name}/{name}-open-issues.workflow.yaml
+runnel run --param REPO=owner/name --param TITLE="Import failed" {name}/{name}-create-issue.workflow.yaml
 ```
 
 ## Adapt it

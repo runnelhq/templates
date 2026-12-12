@@ -4,10 +4,10 @@ description: Downloads ZIP files from a SharePoint document library, unpacks the
 kind: solution
 minVersion: v0.1.0-alpha.23
 files:
-  - path: connections/{name}.connection.yaml
-  - path: workflows/{name}.workflow.yaml
-  - path: workflows/{name}-file.workflow.yaml
-  - path: pipelines/{name}.pipeline.yaml
+  - path: "{name}/{name}.connection.yaml"
+  - path: "{name}/{name}.workflow.yaml"
+  - path: "{name}/{name}-file.workflow.yaml"
+  - path: "{name}/{name}.pipeline.yaml"
 variables:
   - name: GRAPH_URL
     description: Base address of Microsoft Graph

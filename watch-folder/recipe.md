@@ -7,15 +7,15 @@ failed.
 
 ## What it creates
 
-- `triggers/{name}.trigger.yaml` – a file trigger on `inbox/{name}` for `*.csv`. It is created
+- `{name}/{name}.trigger.yaml` – a file trigger on `inbox/{name}` for `*.csv`. It is created
   **switched off** (`enabled: false`).
-- `workflows/{name}.workflow.yaml` – processes the file in the parameter `FILE` and
+- `{name}/{name}.workflow.yaml` – processes the file in the parameter `FILE` and
   moves it to `inbox/{name}/done/`; on a failure it moves it to `inbox/{name}/error/`
   and the run fails, so it shows in the run history.
-- `pipelines/{name}.pipeline.yaml` – the processing: reads the file and appends its rows
+- `{name}/{name}.pipeline.yaml` – the processing: reads the file and appends its rows
   to `out/{name}.csv`, with the file name in the column `file`. Replace it with your own.
 
-```yaml file=triggers/{name}.trigger.yaml
+```yaml file={name}/{name}.trigger.yaml
 # Starts the workflow for each new CSV file in inbox/{name} while the server or the
 # Windows service runs. A file counts once it is unchanged over two looks into the
 # folder. Subfolders (done, error) are not watched.
@@ -33,12 +33,12 @@ with:
   existing: process        # files already there when the server starts
 ```
 
-```yaml file=workflows/{name}.workflow.yaml
+```yaml file={name}/{name}.workflow.yaml
 # Processes one file: the pipeline reads it and appends its rows to out/{name}.csv.
 # Afterwards the file is moved to inbox/{name}/done, or to inbox/{name}/error if
 # processing failed; then the run fails, so the error shows in the run history.
-# Started by triggers/{name}.trigger.yaml; on its own:
-#   runnel run --param FILE=inbox/{name}/orders.csv workflows/{name}.workflow.yaml
+# Started by {name}/{name}.trigger.yaml; on its own:
+#   runnel run --param FILE=inbox/{name}/orders.csv {name}/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -101,7 +101,7 @@ links:
   - { from: failed, to: abort, when: always }
 ```
 
-```yaml file=pipelines/{name}.pipeline.yaml
+```yaml file={name}/{name}.pipeline.yaml
 # Reads one CSV file (separated by ";") and appends its rows to out/{name}.csv, with the
 # name of the file in the column file. Replace the steps in between with your own.
 kind: Pipeline
@@ -141,7 +141,7 @@ subfolders `done` and `error` are not watched.
 1. Adapt the pipeline to your files (delimiter, fields, target).
 2. If the files arrive elsewhere, change `folder` in the trigger, e.g. to a share
    `\\server\share\in`; the account of the Windows service needs access to it.
-3. Switch the trigger on: `enabled: true` in `triggers/{name}.trigger.yaml` (or the switch in the
+3. Switch the trigger on: `enabled: true` in `{name}/{name}.trigger.yaml` (or the switch in the
    editor).
 
 ## Try it
@@ -155,7 +155,7 @@ nr;amount
 ```
 
 ```powershell
-runnel run --param FILE=inbox/{name}/orders.csv workflows/{name}.workflow.yaml
+runnel run --param FILE=inbox/{name}/orders.csv {name}/{name}.workflow.yaml
 ```
 
 The rows are in `out/{name}.csv`, the file in `inbox/{name}/done/`. With the trigger

@@ -6,20 +6,20 @@ a failed run afterwards – with what failed, where and why.
 
 ## What it creates
 
-- `workflows/{name}.workflow.yaml` – does its work in the step `work`; when it fails,
+- `{name}/{name}.workflow.yaml` – does its work in the step `work`; when it fails,
   the link `when: failure` leads to `clean-up`, and `failed` ends the run as failed.
   `settings.onError` names the error workflow. The parameter `FAIL` lets `work` fail.
-- `workflows/{name}-on-error.workflow.yaml` – the error workflow: it gets the
+- `{name}/{name}-on-error.workflow.yaml` – the error workflow: it gets the
   `FAILED_…` parameters and logs them as an error.
 
-```yaml file=workflows/{name}.workflow.yaml
+```yaml file={name}/{name}.workflow.yaml
 # Two ways to handle errors:
 # - The failure link from "work" to "clean-up" handles the error inside the run, e.g. to
 #   remove half-written files; "failed" then ends the run as failed anyway.
 # - settings.onError names a workflow that Runnel starts after a failed run of this
 #   workflow (from a trigger, the Windows service or runnel run; not from the editor).
-#   runnel run workflows/{name}.workflow.yaml
-#   runnel run --param FAIL=true workflows/{name}.workflow.yaml
+#   runnel run {name}/{name}.workflow.yaml
+#   runnel run --param FAIL=true {name}/{name}.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -57,14 +57,14 @@ links:
   - { from: clean-up, to: failed, when: always }
 ```
 
-```yaml file=workflows/{name}-on-error.workflow.yaml
-# Error workflow: Runnel starts it after a run of workflows/{name}.workflow.yaml failed
+```yaml file={name}/{name}-on-error.workflow.yaml
+# Error workflow: Runnel starts it after a run of {name}/{name}.workflow.yaml failed
 # (settings.onError there) and passes the FAILED_… parameters declared here, as text.
 # To use it for all workflows of the project, name it in project.yaml:
 #   settings:
 #     onError: "{name}-on-error"
 # Try it by hand:
-#   runnel run --param FAILED_ERROR=boom workflows/{name}-on-error.workflow.yaml
+#   runnel run --param FAILED_ERROR=boom {name}/{name}-on-error.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 description: Reports a failed run
@@ -107,13 +107,13 @@ step whose errors you want to handle.
 In the project folder:
 
 ```powershell
-runnel run workflows/{name}.workflow.yaml
-runnel run --param FAIL=true workflows/{name}.workflow.yaml
+runnel run {name}/{name}.workflow.yaml
+runnel run --param FAIL=true {name}/{name}.workflow.yaml
 ```
 
 The first run succeeds. The second logs `Cleaning up after: The work failed`, fails, and
 then starts the error workflow, which logs
-`workflows/{name}.workflow.yaml failed in work (run …, cli): The work failed`.
+`{name}/{name}.workflow.yaml failed in work (run …, cli): The work failed`.
 
 ## Adapt it
 

@@ -42,7 +42,7 @@ index.json                          # Liste der Vorlagen mit Größe und SHA-256
   template.yaml                     # Metadaten, Dateien, Variablen
   recipe.md                         # Rezept (englisch)
   files/
-    workflows/{name}.workflow.yaml  # Inhalt der Dateien, Pfade relativ zum Projekt
+    {name}/{name}.workflow.yaml     # Inhalt der Dateien, Pfade relativ zum Projekt
     …
 cmd/templates/, internal/catalog/   # Werkzeug: index.json erzeugen, Regeln prüfen, runnel validate
 .github/                            # CI, Skript zum Laden eines Runnel-Releases, PR-Vorlage
@@ -60,9 +60,9 @@ description: Reads a CSV file, … # englisch, ein Satz, ≤ 300 Zeichen
 kind: solution                   # workflow | pipeline (genau eine Datei dieser Art) | solution (zwei oder mehr)
 minVersion: v0.1.0-alpha.23      # kleinste Runnel-Version, die alle Bausteine, Felder und Ausdrücke kennt
 files:                           # Pfade relativ zum Projekt; der Inhalt liegt unter files/<path>
-  - path: connections/{name}.connection.yaml
-  - path: workflows/{name}.workflow.yaml
-  - path: pipelines/{name}.pipeline.yaml
+  - path: "{name}/{name}.connection.yaml"   # in Anführungszeichen, weil der Wert mit { beginnt
+  - path: "{name}/{name}.workflow.yaml"
+  - path: "{name}/{name}.pipeline.yaml"
 variables:                       # Variablen für project.yaml; fehlende legt der Editor an, vorhandene bleiben
   - name: OPEN_METEO_URL         # GROSSBUCHSTABEN, Ziffern, _
     description: Base address of the Open-Meteo API
@@ -81,7 +81,7 @@ Vorlage mehrmals angelegt werden kann. Regeln:
   `path: /hooks/{name}`). Runnel verweist über Namen, nie über Pfade.
 - Ersetzt wird `{name}` nur, wenn es nicht an eine weitere Klammer grenzt; `{{name}}` bleibt ein Ausdruck. Die Prüfung
   meldet solche Stellen, Ausdrücke schreibt man mit Leerzeichen: `{{ name }}`.
-- Ein Wert, der mit `{name}` beginnt, steht in Anführungszeichen (`workflow: "{name}"`), sonst liest YAML ein Objekt.
+- Ein Wert, der mit `{name}` beginnt, steht in Anführungszeichen (`workflow: "{name}"`, `- path: "{name}/…"`), sonst liest YAML ein Objekt.
 - Erlaubte Namen: Kleinbuchstaben, Ziffern und einzelne Bindestriche, mit einem Buchstaben am Anfang, höchstens 40
   Zeichen (z. B. `orders`, `import-2`). So bleibt der Name in Pfaden, YAML und IDs gültig.
 - In `recipe.md` steht `{name}` für den gewählten Namen; der Editor kann ihn beim Anzeigen ersetzen.
@@ -103,7 +103,7 @@ Wird mit `go run ./cmd/templates index` aus den Ordnern erzeugt und eingecheckt;
       "files": [
         { "path": "template.yaml", "size": 312, "sha256": "…" },
         { "path": "recipe.md", "size": 4711, "sha256": "…" },
-        { "path": "files/workflows/{name}.workflow.yaml", "size": 1234, "sha256": "…" }
+        { "path": "files/{name}/{name}.workflow.yaml", "size": 1234, "sha256": "…" }
       ]
     }
   ]
@@ -112,7 +112,7 @@ Wird mit `go run ./cmd/templates index` aus den Ordnern erzeugt und eingecheckt;
 
 - `files` nennt **alle** Dateien des Ordners, auch `template.yaml` und `recipe.md`, mit Pfad relativ zum Ordner der
   Vorlage. Die Adresse einer Datei ist `<Katalog>/<id>/<path>`, z. B.
-  `https://raw.githubusercontent.com/runnelhq/templates/v1/csv-to-database/files/workflows/%7Bname%7D.workflow.yaml`
+  `https://raw.githubusercontent.com/runnelhq/templates/v1/csv-to-database/files/%7Bname%7D/%7Bname%7D.workflow.yaml`
   (`{` und `}` prozentkodiert).
 - Vorlagen sind nach `id` sortiert, Dateien in der Reihenfolge `template.yaml`, `recipe.md`, dann `files/…` nach Pfad.
   Gleiche Ordner ergeben byte-gleiches `index.json` (zwei Leerzeichen Einrückung, Zeilenende LF).
@@ -135,9 +135,15 @@ Die CI prüft alle Regeln; dieselben Prüfungen laufen lokal (Abschnitt „Prüf
   Jede YAML-Datei ist ein Baustein `<name>.<art>.yaml`, die Endung passt zu `kind`: `Workflow` (`.workflow.yaml`),
   `Pipeline` (`.pipeline.yaml`), `Trigger` (`.trigger.yaml`), `Connection` (`.connection.yaml`), `Environment`
   (`.environment.yaml`). Der Name ist der Dateiname ohne Endung (Kleinbuchstaben, Ziffern, `-`); das Feld `name` gibt
-  es in Bausteinen nicht. Der Ordner ist frei; die Vorlagen nutzen die Ordner, die `runnel init` vorschlägt
-  (`workflows/`, `pipelines/`, `triggers/`, `connections/`). Keine `project.yaml` und keine Plugins: Eine Vorlage
-  kommt in ein bestehendes Projekt; was sie dort braucht, steht unter `variables`.
+  es in Bausteinen nicht. Keine `project.yaml` und keine Plugins: Eine Vorlage kommt in ein bestehendes Projekt; was
+  sie dort braucht, steht unter `variables`.
+- **Ordner:** Eine Lösung (`kind: solution`) legt alle Dateien im Ordner `{name}/` an (Unterordner erlaubt), z. B.
+  `{name}/{name}.workflow.yaml`, `{name}/{name}.trigger.yaml`. So liegt jede angelegte Lösung beisammen und lässt sich
+  als Ganzes verschieben oder löschen; mehrere Lösungen stören sich nicht. Ausnahme sind Skripte, die Runnel nur aus
+  `scripts/` lädt (ADR 0028): `scripts/{name}.js`. Den Ordner wählt die Vorlage; für Runnel ist er bedeutungslos
+  (ADR 0032), Namen müssen trotzdem im ganzen Projekt eindeutig sein, daher steht `{name}` auch im Dateinamen.
+  Daten (`data/`, `inbox/`, `out/`) bleiben in den üblichen Ordnern des Projekts. Eine Vorlage mit einer Datei
+  (`kind: workflow`/`pipeline`) nutzt den Ordner, den `runnel init` vorschlägt, z. B. `workflows/{name}.workflow.yaml`.
 - **Trigger** immer mit `enabled: false`.
 - **Secrets:** Felder für Zugangsdaten (`password`, `secret`, `token`, `apiKey`, `clientSecret`, `passphrase`,
   `privateKey` und alle Felder, die der Connection-Typ als Secret kennzeichnet) enthalten nur `${secret:NAME}`, nie
@@ -162,8 +168,8 @@ Das Rezept erklärt die Vorlage im Editor und im Kochbuch der Website. Aufbau:
 
 ## What it creates
 <Je Datei ein Punkt mit Erklärung, dann jede YAML- und JS-Datei vollständig:>
-```yaml file=workflows/{name}.workflow.yaml
-<Inhalt, genau wie files/workflows/{name}.workflow.yaml>
+```yaml file={name}/{name}.workflow.yaml
+<Inhalt, genau wie files/{name}/{name}.workflow.yaml>
 ```
 
 ## Setup

@@ -6,13 +6,13 @@ with the access token of a private app.
 
 ## What it creates
 
-- `connections/{name}.connection.yaml` – an `http` connection to the API with the token as bearer.
-- `workflows/{name}-contacts.workflow.yaml` – reads all contacts page by page and logs
+- `{name}/{name}.connection.yaml` – an `http` connection to the API with the token as bearer.
+- `{name}/{name}-contacts.workflow.yaml` – reads all contacts page by page and logs
   their e-mail addresses; their number is the output `COUNT`.
-- `workflows/{name}-create-contact.workflow.yaml` – creates a contact from `EMAIL`,
+- `{name}/{name}-create-contact.workflow.yaml` – creates a contact from `EMAIL`,
   `FIRSTNAME` and `LASTNAME`; a connector for other workflows with the ID as output.
 
-```yaml file=connections/{name}.connection.yaml
+```yaml file={name}/{name}.connection.yaml
 kind: Connection
 apiVersion: runnel/v1
 description: HubSpot CRM API with a private app token
@@ -23,9 +23,9 @@ with:
   token: ${secret:HUBSPOT_TOKEN}
 ```
 
-```yaml file=workflows/{name}-contacts.workflow.yaml
+```yaml file={name}/{name}-contacts.workflow.yaml
 # Reads all contacts with the cursor of HubSpot (paging.next.after) and logs their e-mail.
-#   runnel run workflows/{name}-contacts.workflow.yaml
+#   runnel run {name}/{name}-contacts.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 outputs:
@@ -59,9 +59,9 @@ links:
   - { from: fetch, to: report }
 ```
 
-```yaml file=workflows/{name}-create-contact.workflow.yaml
+```yaml file={name}/{name}-create-contact.workflow.yaml
 # Creates a contact and returns its id; a connector for other workflows.
-#   runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/{name}-create-contact.workflow.yaml
+#   runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada {name}/{name}-create-contact.workflow.yaml
 kind: Workflow
 apiVersion: runnel/v1
 parameters:
@@ -111,8 +111,8 @@ Set the secret in the editor on the connection `{name}`, or with
 Run the workflows in the editor, or in the project folder:
 
 ```powershell
-runnel run workflows/{name}-contacts.workflow.yaml
-runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada workflows/{name}-create-contact.workflow.yaml
+runnel run {name}/{name}-contacts.workflow.yaml
+runnel run --param EMAIL=ada@example.com --param FIRSTNAME=Ada {name}/{name}-create-contact.workflow.yaml
 ```
 
 ## Adapt it

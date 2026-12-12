@@ -4,8 +4,8 @@ description: Reads all contacts from Lexware Office page by page and waits when 
 kind: solution
 minVersion: v0.1.0-alpha.23
 files:
-  - path: connections/{name}.connection.yaml
-  - path: workflows/{name}-contacts.workflow.yaml
+  - path: "{name}/{name}.connection.yaml"
+  - path: "{name}/{name}-contacts.workflow.yaml"
 variables:
   - name: LEXWARE_URL
     description: Base address of the Lexware Office public API
