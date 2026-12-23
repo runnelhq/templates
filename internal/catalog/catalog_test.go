@@ -233,6 +233,41 @@ func replaceAll(f map[string]string, old, new string) {
 	}
 }
 
+// withTest adds a test of the workflow to a template, with extra lines in its file.
+func withTest(f map[string]string, extra string) {
+	test := "kind: Test\napiVersion: runnel/v1\nworkflow: \"{name}\"\n" + extra + "expect:\n  status: success\n"
+	f["files/{name}/{name}.test.yaml"] = test
+	f["template.yaml"] = strings.Replace(f["template.yaml"], "variables:", "  - path: \"{name}/{name}.test.yaml\"\nvariables:", 1)
+	f["recipe.md"] = strings.Replace(f["recipe.md"], "## Setup", "```yaml file={name}/{name}.test.yaml\n"+test+"```\n\n## Setup", 1)
+}
+
+func TestCheckTest(t *testing.T) {
+	f := goodFiles()
+	withTest(f, "")
+	if problems := loadOne(t, f); len(problems) > 0 {
+		t.Fatalf("a test is allowed, got %v", problems)
+	}
+	r, err := Load(writeRepo(t, map[string]map[string]string{"demo": f}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !r.Templates[0].HasTests() {
+		t.Fatal("HasTests = false for a template with a test")
+	}
+}
+
+func TestCheckTestAllowExternal(t *testing.T) {
+	f := goodFiles()
+	withTest(f, "allowExternal: [log]\n")
+	var texts []string
+	for _, p := range loadOne(t, f) {
+		texts = append(texts, p.String())
+	}
+	if !strings.Contains(strings.Join(texts, "\n"), "no allowExternal") {
+		t.Fatalf("want a problem with allowExternal, got %v", texts)
+	}
+}
+
 func TestCheckScriptOfSolution(t *testing.T) {
 	f := goodFiles()
 	script := "module.exports = { twice: (x) => 2 * x };\n"

@@ -46,6 +46,7 @@ var fileKinds = map[string]string{
 	"Trigger":     ".trigger.yaml",
 	"Connection":  ".connection.yaml",
 	"Environment": ".environment.yaml",
+	"Test":        ".test.yaml",
 }
 
 // blockName is the pattern of the name of a building block, taken from its file name.
@@ -288,7 +289,7 @@ func (c *checker) yamlFile(f File, b []byte) {
 	kind, _ := doc["kind"].(string)
 	suffix, ok := fileKinds[kind]
 	if !ok {
-		c.add(f.Source(), 0, "kind %q: a template creates Workflow, Pipeline, Trigger, Connection or Environment files (not Project or Plugin)", kind)
+		c.add(f.Source(), 0, "kind %q: a template creates Workflow, Pipeline, Trigger, Connection, Environment or Test files (not Project or Plugin)", kind)
 		return
 	}
 	base := path.Base(Replace(f.Path, "check"))
@@ -299,6 +300,9 @@ func (c *checker) yamlFile(f File, b []byte) {
 	}
 	if _, ok := doc["name"]; ok {
 		c.add(f.Source(), 0, "remove the field name: the name comes from the file name")
+	}
+	if _, ok := doc["allowExternal"]; ok && kind == "Test" {
+		c.add(f.Source(), 0, "a test of a template mocks every step that acts outside (no allowExternal)")
 	}
 	if kind == "Trigger" {
 		if enabled, ok := doc["enabled"].(bool); !ok || enabled {
