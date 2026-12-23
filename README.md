@@ -30,6 +30,7 @@ Katalog über HTTPS und prüft jede Datei gegen die SHA-256 aus `index.json`.
 | `lexware` | solution | Kochbuch: Kontakte in Lexware Office | v0.1.0-alpha.23 |
 | `sharepoint` | solution | Kochbuch: ZIP-Dateien aus SharePoint (Microsoft Graph, OAuth2) | v0.1.0-alpha.23 |
 | `csv-to-database-tested` | solution | CSV → Datenbank wie `csv-to-database`, mit Tests (`runnel test`) | v1.1.0 |
+| `sharepoint-list` | solution | Liste aus SharePoint → Excel (`http.request` mit `m365`), mit Test | v1.1.0 |
 
 Nicht übernommen sind die Kochbuch-Rezepte, die Beispieldaten mitbringen (`excel`, `xml`: `.xlsx`/`.xml` sind im
 Katalog nicht erlaubt) oder ein Plugin brauchen (`iban`, `ldap`, `testdaten`): `runnel validate` kennt ihre Bausteine

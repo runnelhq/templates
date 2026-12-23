@@ -376,6 +376,45 @@
       ]
     },
     {
+      "id": "sharepoint-list",
+      "name": "SharePoint list to Excel (Microsoft Graph)",
+      "description": "Reads all items of a SharePoint list with Microsoft Graph and writes their columns to an Excel workbook.",
+      "kind": "solution",
+      "minVersion": "v1.1.0",
+      "files": [
+        {
+          "path": "template.yaml",
+          "size": 867,
+          "sha256": "9d2066c32e155ca2e552350fd8f90531dcdfd65d4dd03de3b87b75b41f6f44b2"
+        },
+        {
+          "path": "recipe.md",
+          "size": 8058,
+          "sha256": "484ba42155052285a2f6e7f10513b632bb319705804fb1b7e1da36e8eb1dae9c"
+        },
+        {
+          "path": "files/{name}/{name}.connection.yaml",
+          "size": 495,
+          "sha256": "1a5417911c0fbfb5a35359cced88896307b9d3b518a2cb26d6b426188a4d0e4f"
+        },
+        {
+          "path": "files/{name}/{name}.pipeline.yaml",
+          "size": 1147,
+          "sha256": "b9a85abcfb9f2569b04af414caaa7c348fd8eb04e5fa6a1f13b9f09464cafc79"
+        },
+        {
+          "path": "files/{name}/{name}.test.yaml",
+          "size": 1022,
+          "sha256": "1dba1a88f0b2f5a7a7d55a9ef773e88f34342f3d7e33c799f62a89550bd1463e"
+        },
+        {
+          "path": "files/{name}/{name}.workflow.yaml",
+          "size": 1414,
+          "sha256": "c071945812e95f994a14525dcf1870cc9c6a7c4e7ac37be013c19c8e28c5e923"
+        }
+      ]
+    },
+    {
       "id": "teams",
       "name": "Microsoft Teams",
       "description": "Posts a message as a card to a Teams channel through a workflow webhook; other workflows call it, e.g. on failure.",

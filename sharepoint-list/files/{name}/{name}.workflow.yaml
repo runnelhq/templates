@@ -1,0 +1,49 @@
+# Reads all items of the SharePoint list LIST with Microsoft Graph, page by page (the
+# next page is in @odata.nextLink), and gives their columns to the pipeline, which
+# writes out/{name}.xlsx.
+#   runnel run {name}/{name}.workflow.yaml
+#   runnel run --param LIST=Customers {name}/{name}.workflow.yaml
+kind: Workflow
+apiVersion: runnel/v1
+parameters:
+  - name: LIST
+    description: Name of the list as shown in SharePoint, or its ID
+    default: Contacts
+outputs:
+  - name: ROWS
+    type: int
+    value: "{{ results.items.output.count }}"
+actions:
+  - id: start
+    type: core.start
+  - id: items
+    type: http.request
+    with:
+      connection: "{name}"
+      url: "{{ connection.site }}/lists/${LIST}/items"
+      query:
+        $expand: fields($select=Title,FirstName,Company,Email,Modified)
+        $top: "500"
+      paginate:
+        style: url
+        items: value
+        next: "@odata.nextLink"
+        maxPages: 50
+  - id: out
+    type: file.mkdir
+    with:
+      path: out
+  - id: workbook
+    type: core.run-pipeline
+    with:
+      pipeline: "{name}"
+      records: "{{ map(results.items.output.items, #.fields) }}"
+  - id: report
+    type: core.log
+    with:
+      message: "{{ results.items.output.count }} items of the list ${LIST} written to out/{name}.xlsx"
+links:
+  - { from: start, to: items }
+  - { from: items, to: out }
+  - { from: out, to: workbook }
+  - { from: workbook, to: report }

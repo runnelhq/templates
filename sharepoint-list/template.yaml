@@ -1,0 +1,20 @@
+id: sharepoint-list
+name: SharePoint list to Excel (Microsoft Graph)
+description: Reads all items of a SharePoint list with Microsoft Graph and writes their columns to an Excel workbook.
+kind: solution
+minVersion: v1.1.0
+files:
+  - path: "{name}/{name}.connection.yaml"
+  - path: "{name}/{name}.workflow.yaml"
+  - path: "{name}/{name}.pipeline.yaml"
+  - path: "{name}/{name}.test.yaml"
+variables:
+  - name: M365_TENANT
+    description: Tenant of Microsoft Entra, e.g. contoso.onmicrosoft.com or its ID
+    default: contoso.onmicrosoft.com
+  - name: M365_CLIENT_ID
+    description: Application (client) ID of the application registered in Microsoft Entra
+    default: 00000000-0000-0000-0000-000000000000
+  - name: M365_SITE
+    description: SharePoint site as host and path, e.g. contoso.sharepoint.com/sites/finance
+    default: contoso.sharepoint.com/sites/finance
