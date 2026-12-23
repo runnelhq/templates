@@ -1,0 +1,8 @@
+# The database: an SQLite file, created on first use. For PostgreSQL or SQL Server
+# change type and with (host, database, user, password: ${secret:NAME}).
+kind: Connection
+apiVersion: runnel/v1
+description: Database the CSV rows are written to
+type: sqlite
+with:
+  path: data/{name}.db

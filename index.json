@@ -70,6 +70,50 @@
       ]
     },
     {
+      "id": "csv-to-database-tested",
+      "name": "CSV to database, with tests",
+      "description": "Imports a CSV file into a database table like “CSV to database”, with tests that check the conversion and the rejected rows without a file or a database.",
+      "kind": "solution",
+      "minVersion": "v1.1.0",
+      "files": [
+        {
+          "path": "template.yaml",
+          "size": 484,
+          "sha256": "6e4b18b55fec2709d1be34ec4946337842722cde60d0919618ea7fd37470463e"
+        },
+        {
+          "path": "recipe.md",
+          "size": 9152,
+          "sha256": "544a4d57e2d9322e67eb8b5c6da029dc782c00492579a82062ad1c41ce031543"
+        },
+        {
+          "path": "files/{name}/{name}-converts.test.yaml",
+          "size": 879,
+          "sha256": "2d5c40f487308f4548d9a7a2edff004719b012e9fe4ce7ee8895b1aae50b48e8"
+        },
+        {
+          "path": "files/{name}/{name}-rejects.test.yaml",
+          "size": 939,
+          "sha256": "b737357ec0e145402779d7705288f190e08775c451783b98f6b50c0e83ab8031"
+        },
+        {
+          "path": "files/{name}/{name}.connection.yaml",
+          "size": 287,
+          "sha256": "1b397fbb82814c054302c8051ba91753aeab24276f1a1efc256d8abe5202f144"
+        },
+        {
+          "path": "files/{name}/{name}.pipeline.yaml",
+          "size": 1181,
+          "sha256": "41d8b2d63687e11b814e36ef0052b4aec72e0c31238137b5a826fc16a0bf6f3f"
+        },
+        {
+          "path": "files/{name}/{name}.workflow.yaml",
+          "size": 1372,
+          "sha256": "0c2abd756a5bdf89377d3a4860aa33140f24ed9d51fbbe9e728f668985f3b665"
+        }
+      ]
+    },
+    {
       "id": "database-to-csv",
       "name": "Database to CSV",
       "description": "Exports database tables to CSV files named after their output step with {{ transform.id }}.",
