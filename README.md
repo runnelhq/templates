@@ -29,6 +29,8 @@ Katalog über HTTPS und prüft jede Datei gegen die SHA-256 aus `index.json`.
 | `hubspot` | solution | Kochbuch: Kontakte in HubSpot | v0.1.0-alpha.23 |
 | `lexware` | solution | Kochbuch: Kontakte in Lexware Office | v0.1.0-alpha.23 |
 | `sharepoint` | solution | Kochbuch: ZIP-Dateien aus SharePoint (Microsoft Graph, OAuth2) | v0.1.0-alpha.23 |
+| `csv-to-database-tested` | solution | CSV → Datenbank wie `csv-to-database`, mit Tests (`runnel test`) | v1.1.0 |
+| `sharepoint-list` | solution | Liste aus SharePoint → Excel (`http.request` mit `m365`), mit Test | v1.1.0 |
 
 Nicht übernommen sind die Kochbuch-Rezepte, die Beispieldaten mitbringen (`excel`, `xml`: `.xlsx`/`.xml` sind im
 Katalog nicht erlaubt) oder ein Plugin brauchen (`iban`, `ldap`, `testdaten`): `runnel validate` kennt ihre Bausteine
@@ -134,9 +136,9 @@ Die CI prüft alle Regeln; dieselben Prüfungen laufen lokal (Abschnitt „Prüf
   [ADR 0032](https://github.com/runnelhq/runnel/blob/main/docs/adr/0032-einheitliche-dateien-und-namen.md) von Runnel:
   Jede YAML-Datei ist ein Baustein `<name>.<art>.yaml`, die Endung passt zu `kind`: `Workflow` (`.workflow.yaml`),
   `Pipeline` (`.pipeline.yaml`), `Trigger` (`.trigger.yaml`), `Connection` (`.connection.yaml`), `Environment`
-  (`.environment.yaml`). Der Name ist der Dateiname ohne Endung (Kleinbuchstaben, Ziffern, `-`); das Feld `name` gibt
-  es in Bausteinen nicht. Keine `project.yaml` und keine Plugins: Eine Vorlage kommt in ein bestehendes Projekt; was
-  sie dort braucht, steht unter `variables`.
+  (`.environment.yaml`), `Test` (`.test.yaml`, ab Runnel 1.1). Der Name ist der Dateiname ohne Endung
+  (Kleinbuchstaben, Ziffern, `-`); das Feld `name` gibt es in Bausteinen nicht. Keine `project.yaml` und keine
+  Plugins: Eine Vorlage kommt in ein bestehendes Projekt; was sie dort braucht, steht unter `variables`.
 - **Ordner:** Eine Lösung (`kind: solution`) legt alle Dateien im Ordner `{name}/` an (Unterordner erlaubt), z. B.
   `{name}/{name}.workflow.yaml`, `{name}/{name}.trigger.yaml`. So liegt jede angelegte Lösung beisammen und lässt sich
   als Ganzes verschieben oder löschen; mehrere Lösungen stören sich nicht. Ausnahme sind Skripte, die Runnel nur aus
@@ -145,15 +147,17 @@ Die CI prüft alle Regeln; dieselben Prüfungen laufen lokal (Abschnitt „Prüf
   Daten (`data/`, `inbox/`, `out/`) bleiben in den üblichen Ordnern des Projekts. Eine Vorlage mit einer Datei
   (`kind: workflow`/`pipeline`) nutzt den Ordner, den `runnel init` vorschlägt, z. B. `workflows/{name}.workflow.yaml`.
 - **Trigger** immer mit `enabled: false`.
+- **Tests** (`runnel test`, ADR 0033 von Runnel) ersetzen alles, was nach außen wirkt, durch Testdaten und Mocks:
+  `allowExternal` ist nicht erlaubt. So läuft ein Test ohne Secrets, Netz und Datenbank, beim Anwender wie in der CI.
 - **Secrets:** Felder für Zugangsdaten (`password`, `secret`, `token`, `apiKey`, `clientSecret`, `passphrase`,
   `privateKey` und alle Felder, die der Connection-Typ als Secret kennzeichnet) enthalten nur `${secret:NAME}`, nie
   einen Wert, auch nicht `${env:…}`.
 - **Grenzen:** höchstens 50 Dateien und 4 MiB je Vorlage (`template.yaml` und `recipe.md` mitgezählt), 1 MiB je Datei,
   200 Vorlagen und 256 KiB für `index.json` – wie die Grenzen, mit denen Runnel den Katalog lädt.
 - **Bausteine:** nur eingebaute Bausteine und Felder, die ADR 0029 zusagt; keine Plugins. Jede Vorlage besteht
-  `runnel validate --strict` mit der Version aus `minVersion` und mit dem neuesten Release, und zwar zweimal in dasselbe
-  Projekt angelegt (Namen `first` und `second-one`): So fallen gleiche Pfade von HTTP-Triggern oder Namen von
-  Connections auf.
+  `runnel validate --strict` mit der Version aus `minVersion` (vor ihrem Erscheinen mit ihrem neuesten Release
+  Candidate) und mit dem neuesten Release, und zwar zweimal in dasselbe Projekt angelegt (Namen `first` und
+  `second-one`): So fallen gleiche Pfade von HTTP-Triggern oder Namen von Connections auf. Hat eine Vorlage Tests, müssen sie danach mit `runnel test` bestehen.
 - **Sprache:** Namen, Beschreibungen, Rezepte, Kommentare und Texte in den Dateien **englisch** (ADR 0015); es gibt
   keine deutsche Fassung der Rezepte. README, PR-Beschreibungen und Commit-Nachrichten deutsch.
 
@@ -206,6 +210,12 @@ Das Rezept erklärt die Vorlage im Editor und im Kochbuch der Website. Aufbau:
    Seit ADR 0032 (Dateien `<name>.<art>.yaml`, Verweise über Namen, alpha.23) gilt für alle Vorlagen mindestens
    `minVersion: v0.1.0-alpha.23`; ältere Versionen erkennen die Dateien nicht.
 3. Gibt es den nötigen Baustein erst auf `main` von Runnel, wartet die Vorlage auf das nächste Release.
+4. `minVersion` ist immer eine Release-Version (z. B. `v1.1.0`), nie ein Release Candidate. **Ein Release Candidate
+   zählt als sein Release:** Nach `v1.1.0-rc.1` kommen nur noch Korrekturen, keine neuen Funktionen. Die Prüfung
+   (`validate`, auch `--exact`) behandelt `v1.1.0-rc.2` deshalb wie `v1.1.0`, und solange `v1.1.0` noch nicht
+   erschienen ist, prüft die CI eine Vorlage mit `minVersion: v1.1.0` mit dem neuesten Release Candidate
+   (`.github/scripts/release-for.sh`). So lassen sich Vorlagen für ein neues Release vorbereiten und zum Release
+   fertig mergen. Alpha- und Beta-Versionen zählen nicht als ihr Release.
 
 ## Prüfen
 
@@ -226,7 +236,7 @@ go run ./cmd/templates validate --runnel bin/runnel-v0.1.0-alpha.23
 | `go run ./cmd/templates index` | `index.json` aus den Ordnern erzeugen (verweigert bei Fehlern) |
 | `go run ./cmd/templates check` | alle Regeln, Rezepte und Aktualität von `index.json` |
 | `go run ./cmd/templates versions` | die `minVersion`s aller Vorlagen, eine je Zeile |
-| `go run ./cmd/templates validate --runnel BIN [--exact]` | `runnel validate --strict` für jede Vorlage, die BIN anbieten würde (mit `--exact` nur die mit genau seiner Version) |
+| `go run ./cmd/templates validate --runnel BIN [--exact]` | `runnel validate --strict` und, wenn es Tests gibt, `runnel test` für jede Vorlage, die BIN anbieten würde (mit `--exact` nur die mit genau seiner Version) |
 | `go run ./cmd/templates probe --runnel BIN…` | erste Version, ab der `validate` jede Vorlage annimmt |
 | `go run ./cmd/templates render ID DIR --name NAME` | Vorlage in ein Projekt anlegen, zum Ausprobieren; nennt die Variablen für `project.yaml` |
 | `.github/scripts/get-runnel.sh VERSION DIR` | Linux-Build eines Releases laden, gegen `SHA256SUMS` prüfen, als `DIR/runnel-VERSION` ablegen |

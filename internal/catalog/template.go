@@ -76,6 +76,16 @@ type Variable struct {
 	Default     *string `yaml:"default"`
 }
 
+// HasTests reports whether the template creates test files (.test.yaml).
+func (t *Template) HasTests() bool {
+	for _, f := range t.Files {
+		if strings.HasSuffix(f.Path, fileKinds["Test"]) {
+			return true
+		}
+	}
+	return false
+}
+
 // Source returns the path of a file of the template relative to its folder.
 func (f File) Source() string { return FilesDir + "/" + f.Path }
 

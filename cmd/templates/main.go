@@ -33,8 +33,9 @@ commands:
   versions                       print the minVersions of the templates, one per line
   validate --runnel BIN [--exact]
                                  run "runnel validate" on every template that BIN can
-                                 offer (minVersion <= its version); with --exact only
-                                 on those whose minVersion is its version
+                                 offer (minVersion <= its version; a release candidate
+                                 counts as its release); with --exact only on those
+                                 whose minVersion is its version
   probe --runnel BIN [--runnel BIN...]
                                  run "runnel validate" with every BIN on every template,
                                  whatever its minVersion, and print the first version
@@ -180,7 +181,7 @@ func cmdValidate(ctx context.Context, repo *catalog.Repo, args []string, stdout,
 	fs := flag.NewFlagSet("validate", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	bin := fs.String("runnel", "", "Runnel binary")
-	exact := fs.Bool("exact", false, "only templates whose minVersion is the version of the binary")
+	exact := fs.Bool("exact", false, "only templates whose minVersion is the version of the binary (a release candidate counts as its release)")
 	if err := fs.Parse(args); err != nil {
 		return usageError{err.Error()}
 	}
@@ -194,7 +195,7 @@ func cmdValidate(ctx context.Context, repo *catalog.Repo, args []string, stdout,
 	var problems []catalog.Problem
 	n := 0
 	for _, t := range repo.Templates {
-		if !r.Applies(t) || (*exact && t.MinVersion != r.Version) {
+		if !r.Applies(t) || (*exact && !r.IsTarget(t)) {
 			continue
 		}
 		n++

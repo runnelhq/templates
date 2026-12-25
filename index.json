@@ -70,6 +70,50 @@
       ]
     },
     {
+      "id": "csv-to-database-tested",
+      "name": "CSV to database, with tests",
+      "description": "Imports a CSV file into a database table like “CSV to database”, with tests that check the conversion and the rejected rows without a file or a database.",
+      "kind": "solution",
+      "minVersion": "v1.1.0",
+      "files": [
+        {
+          "path": "template.yaml",
+          "size": 484,
+          "sha256": "6e4b18b55fec2709d1be34ec4946337842722cde60d0919618ea7fd37470463e"
+        },
+        {
+          "path": "recipe.md",
+          "size": 9152,
+          "sha256": "544a4d57e2d9322e67eb8b5c6da029dc782c00492579a82062ad1c41ce031543"
+        },
+        {
+          "path": "files/{name}/{name}-converts.test.yaml",
+          "size": 879,
+          "sha256": "2d5c40f487308f4548d9a7a2edff004719b012e9fe4ce7ee8895b1aae50b48e8"
+        },
+        {
+          "path": "files/{name}/{name}-rejects.test.yaml",
+          "size": 939,
+          "sha256": "b737357ec0e145402779d7705288f190e08775c451783b98f6b50c0e83ab8031"
+        },
+        {
+          "path": "files/{name}/{name}.connection.yaml",
+          "size": 287,
+          "sha256": "1b397fbb82814c054302c8051ba91753aeab24276f1a1efc256d8abe5202f144"
+        },
+        {
+          "path": "files/{name}/{name}.pipeline.yaml",
+          "size": 1181,
+          "sha256": "41d8b2d63687e11b814e36ef0052b4aec72e0c31238137b5a826fc16a0bf6f3f"
+        },
+        {
+          "path": "files/{name}/{name}.workflow.yaml",
+          "size": 1372,
+          "sha256": "0c2abd756a5bdf89377d3a4860aa33140f24ed9d51fbbe9e728f668985f3b665"
+        }
+      ]
+    },
+    {
       "id": "database-to-csv",
       "name": "Database to CSV",
       "description": "Exports database tables to CSV files named after their output step with {{ transform.id }}.",
@@ -328,6 +372,45 @@
           "path": "files/{name}/{name}.workflow.yaml",
           "size": 1364,
           "sha256": "02a8e0be3b9e637a867e385225afdc5136d311f1323b26b8546566ede031d5e7"
+        }
+      ]
+    },
+    {
+      "id": "sharepoint-list",
+      "name": "SharePoint list to Excel (Microsoft Graph)",
+      "description": "Reads all items of a SharePoint list with Microsoft Graph and writes their columns to an Excel workbook.",
+      "kind": "solution",
+      "minVersion": "v1.1.0",
+      "files": [
+        {
+          "path": "template.yaml",
+          "size": 867,
+          "sha256": "9d2066c32e155ca2e552350fd8f90531dcdfd65d4dd03de3b87b75b41f6f44b2"
+        },
+        {
+          "path": "recipe.md",
+          "size": 8058,
+          "sha256": "484ba42155052285a2f6e7f10513b632bb319705804fb1b7e1da36e8eb1dae9c"
+        },
+        {
+          "path": "files/{name}/{name}.connection.yaml",
+          "size": 495,
+          "sha256": "1a5417911c0fbfb5a35359cced88896307b9d3b518a2cb26d6b426188a4d0e4f"
+        },
+        {
+          "path": "files/{name}/{name}.pipeline.yaml",
+          "size": 1147,
+          "sha256": "b9a85abcfb9f2569b04af414caaa7c348fd8eb04e5fa6a1f13b9f09464cafc79"
+        },
+        {
+          "path": "files/{name}/{name}.test.yaml",
+          "size": 1022,
+          "sha256": "1dba1a88f0b2f5a7a7d55a9ef773e88f34342f3d7e33c799f62a89550bd1463e"
+        },
+        {
+          "path": "files/{name}/{name}.workflow.yaml",
+          "size": 1414,
+          "sha256": "c071945812e95f994a14525dcf1870cc9c6a7c4e7ac37be013c19c8e28c5e923"
         }
       ]
     },

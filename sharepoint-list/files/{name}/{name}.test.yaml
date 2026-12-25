@@ -1,0 +1,18 @@
+# Test of the pipeline {name} without Microsoft Graph and without a workbook: "items"
+# gives the columns of two list items as Graph returns them, and the rows that reach
+# "write" are compared with those expected; out/{name}.xlsx is not written.
+#   runnel test {name}/
+kind: Test
+apiVersion: runnel/v1
+description: Keeps and renames the columns and reads the time of the last change
+pipeline: "{name}"
+inputs:
+  items:
+    records:
+      - { "@odata.etag": '"1"', Title: Müller, FirstName: Anna, Company: Müller GmbH, Email: anna@mueller.example, Modified: "2026-11-02T08:15:00Z" }
+      - { "@odata.etag": '"4"', Title: Huber, FirstName: Jonas, Company: Huber KG, Email: jonas@huber.example, Modified: "2026-12-01T16:40:00Z" }
+expect:
+  write:
+    records:
+      - { LastName: Müller, FirstName: Anna, Company: Müller GmbH, Email: anna@mueller.example, Modified: "2026-11-02T08:15:00Z" }
+      - { LastName: Huber, FirstName: Jonas, Company: Huber KG, Email: jonas@huber.example, Modified: "2026-12-01T16:40:00Z" }
