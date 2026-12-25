@@ -155,9 +155,9 @@ Die CI prüft alle Regeln; dieselben Prüfungen laufen lokal (Abschnitt „Prüf
 - **Grenzen:** höchstens 50 Dateien und 4 MiB je Vorlage (`template.yaml` und `recipe.md` mitgezählt), 1 MiB je Datei,
   200 Vorlagen und 256 KiB für `index.json` – wie die Grenzen, mit denen Runnel den Katalog lädt.
 - **Bausteine:** nur eingebaute Bausteine und Felder, die ADR 0029 zusagt; keine Plugins. Jede Vorlage besteht
-  `runnel validate --strict` mit der Version aus `minVersion` und mit dem neuesten Release, und zwar zweimal in dasselbe
-  Projekt angelegt (Namen `first` und `second-one`): So fallen gleiche Pfade von HTTP-Triggern oder Namen von
-  Connections auf. Hat eine Vorlage Tests, müssen sie danach mit `runnel test` bestehen.
+  `runnel validate --strict` mit der Version aus `minVersion` (vor ihrem Erscheinen mit ihrem neuesten Release
+  Candidate) und mit dem neuesten Release, und zwar zweimal in dasselbe Projekt angelegt (Namen `first` und
+  `second-one`): So fallen gleiche Pfade von HTTP-Triggern oder Namen von Connections auf. Hat eine Vorlage Tests, müssen sie danach mit `runnel test` bestehen.
 - **Sprache:** Namen, Beschreibungen, Rezepte, Kommentare und Texte in den Dateien **englisch** (ADR 0015); es gibt
   keine deutsche Fassung der Rezepte. README, PR-Beschreibungen und Commit-Nachrichten deutsch.
 
@@ -210,6 +210,12 @@ Das Rezept erklärt die Vorlage im Editor und im Kochbuch der Website. Aufbau:
    Seit ADR 0032 (Dateien `<name>.<art>.yaml`, Verweise über Namen, alpha.23) gilt für alle Vorlagen mindestens
    `minVersion: v0.1.0-alpha.23`; ältere Versionen erkennen die Dateien nicht.
 3. Gibt es den nötigen Baustein erst auf `main` von Runnel, wartet die Vorlage auf das nächste Release.
+4. `minVersion` ist immer eine Release-Version (z. B. `v1.1.0`), nie ein Release Candidate. **Ein Release Candidate
+   zählt als sein Release:** Nach `v1.1.0-rc.1` kommen nur noch Korrekturen, keine neuen Funktionen. Die Prüfung
+   (`validate`, auch `--exact`) behandelt `v1.1.0-rc.2` deshalb wie `v1.1.0`, und solange `v1.1.0` noch nicht
+   erschienen ist, prüft die CI eine Vorlage mit `minVersion: v1.1.0` mit dem neuesten Release Candidate
+   (`.github/scripts/release-for.sh`). So lassen sich Vorlagen für ein neues Release vorbereiten und zum Release
+   fertig mergen. Alpha- und Beta-Versionen zählen nicht als ihr Release.
 
 ## Prüfen
 

@@ -442,6 +442,44 @@ func TestCompareVersions(t *testing.T) {
 	}
 }
 
+func TestTargetAndApplies(t *testing.T) {
+	targets := map[string]string{
+		"v1.1.0-rc.2":     "v1.1.0",
+		"v1.1.0-rc.10":    "v1.1.0",
+		"v1.1.0":          "v1.1.0",
+		"v1.1.0-alpha.6":  "v1.1.0-alpha.6",
+		"v1.1.0-beta.1":   "v1.1.0-beta.1",
+		"v0.1.0-alpha.23": "v0.1.0-alpha.23",
+	}
+	for v, want := range targets {
+		if got := TargetVersion(v); got != want {
+			t.Errorf("TargetVersion(%s) = %s, want %s", v, got, want)
+		}
+	}
+	tests := []struct {
+		running, minVersion string
+		applies, target     bool
+	}{
+		{"v1.1.0-rc.2", "v1.1.0", true, true},
+		{"v1.1.0-rc.2", "v1.0.0", true, false},
+		{"v1.1.0-rc.2", "v1.1.0-rc.2", true, true},
+		{"v1.1.0-rc.2", "v1.1.1", false, false},
+		{"v1.1.0-alpha.6", "v1.1.0", false, false},
+		{"v1.0.0", "v1.1.0", false, false},
+		{"v1.1.0", "v1.1.0", true, true},
+	}
+	for _, tt := range tests {
+		r := &Runnel{Version: tt.running}
+		tpl := &Template{MinVersion: tt.minVersion}
+		if got := r.Applies(tpl); got != tt.applies {
+			t.Errorf("Runnel %s, minVersion %s: Applies = %v, want %v", tt.running, tt.minVersion, got, tt.applies)
+		}
+		if got := r.IsTarget(tpl); got != tt.target {
+			t.Errorf("Runnel %s, minVersion %s: IsTarget = %v, want %v", tt.running, tt.minVersion, got, tt.target)
+		}
+	}
+}
+
 func TestIndex(t *testing.T) {
 	r, err := Load(writeRepo(t, map[string]map[string]string{"demo": goodFiles(), "a-first": renamed(goodFiles(), "a-first")}))
 	if err != nil {
