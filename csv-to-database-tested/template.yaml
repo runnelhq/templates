@@ -1,0 +1,11 @@
+id: csv-to-database-tested
+name: CSV to database, with tests
+description: Imports a CSV file into a database table like “CSV to database”, with tests that check the conversion and the rejected rows without a file or a database.
+kind: solution
+minVersion: v1.1.0
+files:
+  - path: "{name}/{name}.connection.yaml"
+  - path: "{name}/{name}.workflow.yaml"
+  - path: "{name}/{name}.pipeline.yaml"
+  - path: "{name}/{name}-converts.test.yaml"
+  - path: "{name}/{name}-rejects.test.yaml"

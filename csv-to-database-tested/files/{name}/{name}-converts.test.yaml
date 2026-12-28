@@ -1,0 +1,20 @@
+# Test of the pipeline {name} without a CSV file and without a database: "read" gives
+# the rows below instead of reading INPUT, and the rows that reach "write" are compared
+# with those expected, in this order; nothing is written to the database.
+#   runnel test {name}/
+kind: Test
+apiVersion: runnel/v1
+description: Converts numbers and dates in German format
+pipeline: "{name}"
+inputs:
+  read:
+    records:
+      - { id: "1", name: Müller GmbH, email: info@mueller.example, revenue: "1.250,00", since: 02.01.2024 }
+      - { id: "2", name: Huber KG, email: office@huber.example, revenue: "980,50", since: 15.03.2025 }
+expect:
+  write:
+    records:
+      - { id: 1, name: Müller GmbH, email: info@mueller.example, revenue: 1250, since: 2024-01-02 }
+      - { id: 2, name: Huber KG, email: office@huber.example, revenue: 980.5, since: 2025-03-15 }
+  rejected:
+    records: []

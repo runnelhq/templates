@@ -1,0 +1,38 @@
+# Receives the columns of the list items from the workflow (records), keeps and renames
+# them for the sheet, reads the time of the last change and writes out/{name}.xlsx.
+# Columns are named as in Microsoft Graph (internal names, e.g. Title for the last name
+# in a contact list). The sheet is replaced on every run.
+kind: Pipeline
+apiVersion: runnel/v1
+transforms:
+  - id: items
+    type: core.from-result
+  - id: columns
+    type: core.select-fields
+    with:
+      fields:
+        - { name: Title, as: LastName }
+        - { name: FirstName }
+        - { name: Company }
+        - { name: Email }
+        - { name: Modified }
+  - id: types
+    type: core.convert
+    with:
+      fields:
+        - { name: Modified, type: datetime }
+  - id: write
+    type: excel.output
+    with:
+      path: out/{name}.xlsx
+      sheet: Items
+      fields:
+        - { name: LastName, as: Last name }
+        - { name: FirstName, as: First name }
+        - { name: Company }
+        - { name: Email }
+        - { name: Modified, format: dd.MM.yyyy HH:mm }
+links:
+  - { from: items, to: columns }
+  - { from: columns, to: types }
+  - { from: types, to: write }

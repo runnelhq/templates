@@ -24,6 +24,12 @@ validate)
   grep -q '^  URL: https://example.com/$' project.yaml || { echo "project.yaml: error: no URL"; exit 1; }
   grep -q 'FAIL_HERE' first/first.workflow.yaml && { echo "first/first.workflow.yaml:3:1: error: invalid"; exit 1; }
   exit 0 ;;
+test)
+  for f in first/first.test.yaml second-one/second-one.test.yaml; do
+    [ -f "$f" ] || { echo "$f: missing"; exit 1; }
+  done
+  grep -q 'WRONG' first/first.test.yaml && { echo "FAILED first/first.test.yaml (workflow first)"; exit 1; }
+  echo "2 tests: 2 passed"; exit 0 ;;
 *) exit 2 ;;
 esac
 `
@@ -73,6 +79,26 @@ func TestValidate(t *testing.T) {
 	tpl.MinVersion = "v0.1.0-alpha.18"
 	if r.Applies(tpl) {
 		t.Fatal("template with a newer minVersion applies")
+	}
+}
+
+func TestValidateRunsTests(t *testing.T) {
+	r, _ := newFake(t)
+	f := goodFiles()
+	withTest(f, "")
+	rp, err := Load(writeRepo(t, map[string]map[string]string{"demo": f}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	tpl := rp.Templates[0]
+	if problems := r.Validate(context.Background(), tpl); len(problems) > 0 {
+		t.Fatalf("problems: %v", problems)
+	}
+	test := "files/{name}/{name}.test.yaml"
+	tpl.Content[test] = append(tpl.Content[test], []byte("# WRONG\n")...)
+	problems := r.Validate(context.Background(), tpl)
+	if len(problems) != 1 || !strings.Contains(problems[0].Text, "test (created as first and second-one): FAILED first/first.test.yaml") {
+		t.Fatalf("want the failed test, got %v", problems)
 	}
 }
 

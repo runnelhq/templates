@@ -90,14 +90,22 @@ func secretFields(catalogJSON []byte) (map[string][]string, error) {
 	return fields, nil
 }
 
-// Applies reports whether a template can be offered by this version of Runnel.
+// Applies reports whether a template can be offered by this version of Runnel; a release
+// candidate counts as its release (TargetVersion).
 func (r *Runnel) Applies(t *Template) bool {
-	return versionPattern.MatchString(t.MinVersion) && CompareVersions(t.MinVersion, r.Version) <= 0
+	return versionPattern.MatchString(t.MinVersion) && CompareVersions(t.MinVersion, TargetVersion(r.Version)) <= 0
+}
+
+// IsTarget reports whether minVersion of the template is the version this Runnel counts
+// as: its own version, or the release of a release candidate.
+func (r *Runnel) IsTarget(t *Template) bool {
+	return t.MinVersion == r.Version || t.MinVersion == TargetVersion(r.Version)
 }
 
 // Validate creates the template twice (CheckNames) in a new project with its variables
-// and runs runnel validate --strict on it. Secrets come from environment variables with
-// a placeholder value. It also checks the secret fields of the connections.
+// and runs runnel validate --strict on it, then runnel test if the template has tests.
+// Secrets come from environment variables with a placeholder value. It also checks the
+// secret fields of the connections.
 func (r *Runnel) Validate(ctx context.Context, t *Template) []Problem {
 	fail := func(format string, args ...any) []Problem {
 		return []Problem{{File: t.Folder, Text: fmt.Sprintf(format, args...)}}
@@ -131,15 +139,27 @@ func (r *Runnel) Validate(ctx context.Context, t *Template) []Problem {
 	for _, s := range slices.Sorted(maps.Keys(secrets)) {
 		env = append(env, s+"=placeholder-for-validate")
 	}
-	out, err := run(ctx, dir, env, r.Bin, "validate", "--strict", ".")
-	if err != nil {
-		text := strings.TrimSpace(string(out))
-		if text == "" {
-			text = err.Error()
-		}
-		for _, line := range strings.Split(text, "\n") {
-			problems = append(problems, Problem{File: t.Folder, Text: fmt.Sprintf("runnel %s validate (created as %s): %s", r.Version, strings.Join(CheckNames, " and "), line)})
-		}
+	problems = append(problems, r.command(ctx, t, dir, env, "validate", "--strict", ".")...)
+	if len(problems) == 0 && t.HasTests() {
+		problems = append(problems, r.command(ctx, t, dir, env, "test", ".")...)
+	}
+	return problems
+}
+
+// command runs runnel in the project of Validate and turns a failure into problems, one
+// per line of its output.
+func (r *Runnel) command(ctx context.Context, t *Template, dir string, env []string, args ...string) []Problem {
+	out, err := run(ctx, dir, env, r.Bin, args...)
+	if err == nil {
+		return nil
+	}
+	text := strings.TrimSpace(string(out))
+	if text == "" {
+		text = err.Error()
+	}
+	var problems []Problem
+	for _, line := range strings.Split(text, "\n") {
+		problems = append(problems, Problem{File: t.Folder, Text: fmt.Sprintf("runnel %s %s (created as %s): %s", r.Version, args[0], strings.Join(CheckNames, " and "), line)})
 	}
 	return problems
 }

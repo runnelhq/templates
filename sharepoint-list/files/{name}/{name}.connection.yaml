@@ -1,0 +1,12 @@
+# Microsoft Graph for the SharePoint site with the list. Needs an application registered
+# in Microsoft Entra with the application permission Sites.Selected (read access granted
+# to this site, recommended) or Sites.Read.All, and its client secret M365_CLIENT_SECRET.
+kind: Connection
+apiVersion: runnel/v1
+description: SharePoint site over Microsoft Graph
+type: m365
+with:
+  tenant: ${M365_TENANT}
+  clientId: ${M365_CLIENT_ID}
+  clientSecret: ${secret:M365_CLIENT_SECRET}
+  site: ${M365_SITE}

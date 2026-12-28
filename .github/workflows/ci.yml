@@ -62,11 +62,14 @@ jobs:
           check-latest: true
       - name: Build the tool
         run: go build -o bin/templates ./cmd/templates
-      - name: Each template with the Runnel of its minVersion
+      - name: Each template with the Runnel of its minVersion (or its newest release candidate)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           for v in $(bin/templates versions); do
-            .github/scripts/get-runnel.sh "$v" bin
-            bin/templates validate --runnel "bin/runnel-$v" --exact
+            release="$(.github/scripts/release-for.sh "$v")"
+            .github/scripts/get-runnel.sh "$release" bin
+            bin/templates validate --runnel "bin/runnel-$release" --exact
           done
       - name: All templates with the newest release of Runnel
         env:

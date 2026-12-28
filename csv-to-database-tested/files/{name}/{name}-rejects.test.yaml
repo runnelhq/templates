@@ -1,0 +1,21 @@
+# Test of the pipeline {name}: a row whose revenue is not a number goes over the error
+# link to "rejected", unchanged and with the field and the step that failed; the other
+# row is written. The text of the reason (_error) is not compared.
+#   runnel test {name}/
+kind: Test
+apiVersion: runnel/v1
+description: Rejects a row whose revenue is not a number
+pipeline: "{name}"
+inputs:
+  read:
+    records:
+      - { id: "1", name: Müller GmbH, email: info@mueller.example, revenue: "1.250,00", since: 02.01.2024 }
+      - { id: "3", name: Weber AG, email: kontakt@weber.example, revenue: k. A., since: 01.07.2025 }
+expect:
+  write:
+    records:
+      - { id: 1, name: Müller GmbH, email: info@mueller.example, revenue: 1250, since: 2024-01-02 }
+  rejected:
+    ignore: [_error]
+    records:
+      - { id: "3", name: Weber AG, email: kontakt@weber.example, revenue: k. A., since: 01.07.2025, _errorField: revenue, _errorTransform: convert }

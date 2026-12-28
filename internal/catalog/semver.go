@@ -1,9 +1,20 @@
 package catalog
 
 import (
+	"regexp"
 	"strconv"
 	"strings"
 )
+
+// rcSuffix is the pre-release part of a release candidate, e.g. -rc.2.
+var rcSuffix = regexp.MustCompile(`-rc\.\d+$`)
+
+// TargetVersion returns the version a Runnel binary counts as for minVersion: a release
+// candidate counts as its release (v1.1.0-rc.2 as v1.1.0), because only fixes follow it;
+// every other version counts as itself.
+func TargetVersion(v string) string {
+	return rcSuffix.ReplaceAllString(v, "")
+}
 
 // CompareVersions compares two versions like v1.2.3 or v0.1.0-alpha.17 by the rules of
 // SemVer 2.0 (pre-releases before the release, numeric parts numerically). It returns
